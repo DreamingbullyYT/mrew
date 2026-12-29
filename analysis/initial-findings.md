@@ -1,6 +1,6 @@
 # Initial static analysis — Kawaii Android client
 
-**Status:** intake complete; Java/DEX key flow mapped, Java native-load sequence recovered, and Kawaii JNI symbols found in memory-only ELF space. Native materialization and the remote protocol remain unresolved. The file-backed DT_INIT branch chain reaches an opaque instruction block at 0x76726e8. See [analysis/key-flow-investigation.md](key-flow-investigation.md) and [analysis/native-bootstrap-loader.md](native-bootstrap-loader.md).  
+**Status:** intake complete; Java/DEX account credential and request/response field flow mapped, Java native-load sequence recovered, and Kawaii JNI symbols found in memory-only ELF space. Native lease validation and native materialization remain unresolved. See [analysis/key-flow-investigation.md](key-flow-investigation.md), [analysis/account-auth-protocol.md](account-auth-protocol.md), and [analysis/native-bootstrap-loader.md](native-bootstrap-loader.md).  
 **Source:** user-supplied package ZIP. No APK was installed or executed.
 
 ## 1. Confirmed package identity
