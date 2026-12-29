@@ -29,12 +29,16 @@ The user-supplied ZIP contains the APK at `com.roblox.client-4C8Qw8zdFasxckG7dyD
 - Runtime state checks both native authorization validity and local persisted state.
 - Persisted authorization data is encrypted with AES-GCM using Android Keystore material.
 - The APK advertises a paid plan that can skip the keysystem, but the traced Java path only builds an upgrade prompt and opens an external purchase URL. No local entitlement bypass is established.
-- The five authorization JNI entry points are confirmed as dynamic symbols in libzstd-jni-1.5.7-6.so. Their symbol addresses fall in a memory-only PT_LOAD region, so their bodies are not directly disassemblable from the on-disk image.
+- KawaiiLuaRuntimeBridge.p() decodes and loads zstd-jni-1.5.7-6, then calls nativeBootstrap(context).
+- 47 Kawaii UI JNI exports plus JNI_OnLoad point into an executable memory-only PT_LOAD region; the on-disk library has no code bytes at those virtual addresses.
+- A file-backed DT_INIT initializer branches into the library's large obfuscated code region. The exact materialization routine remains unresolved.
 
 Detailed report: [analysis/key-flow-investigation.md](analysis/key-flow-investigation.md)  
 Method/evidence index: [analysis/key-flow-evidence.tsv](analysis/key-flow-evidence.tsv)  
 Paid-plan path: [analysis/paid-plan-path.md](analysis/paid-plan-path.md)  
-Native authorization symbols: [analysis/native-authorization-symbols.tsv](analysis/native-authorization-symbols.tsv)
+Native authorization symbols: [analysis/native-authorization-symbols.tsv](analysis/native-authorization-symbols.tsv)  
+Native bootstrap/layout: [analysis/native-bootstrap-loader.md](analysis/native-bootstrap-loader.md)  
+ELF segment table: [analysis/native-layout-segments.tsv](analysis/native-layout-segments.tsv)
 
 Reproduce the focused DEX scan:
 
@@ -42,7 +46,7 @@ Reproduce the focused DEX scan:
 python tools/scan_kawaii_keyflow.py /path/to/kawaii-base.apk
 ```
 
-The DEX scanner is a navigation aid, not a decompiler. Inspect native authorization symbols with `python tools/inspect_kawaii_native_symbols.py /path/to/original-kawaii.zip`. Both tools use only the Python standard library and do not install or execute the APK.
+The DEX scanner is a navigation aid, not a decompiler. Inspect the bootstrap sequence with `python tools/inspect_kawaii_bootstrap.py /path/to/original-kawaii.zip`; inspect ELF segments/imports with `python tools/inspect_kawaii_native_layout.py /path/to/original-kawaii.zip`; inspect focused authorization symbols with `python tools/inspect_kawaii_native_symbols.py /path/to/original-kawaii.zip`. These tools use only the Python standard library and do not install or execute the APK.
 
 ## Scope
 
