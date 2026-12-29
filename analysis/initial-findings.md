@@ -1,6 +1,6 @@
 # Initial static analysis — Kawaii Android client
 
-**Status:** intake complete; key/license flow mapped at the Java/DEX layer; native implementation and remote protocol details still pending. See [analysis/key-flow-investigation.md](key-flow-investigation.md).  
+**Status:** intake complete; Java/DEX key flow mapped and JNI authorization symbols located. Native function bodies and the remote protocol remain unresolved. See [analysis/key-flow-investigation.md](key-flow-investigation.md).  
 **Source:** user-supplied package ZIP. No APK was installed or executed.
 
 ## 1. Confirmed package identity
