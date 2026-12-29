@@ -22,15 +22,13 @@ The user-supplied ZIP contains the APK at `com.roblox.client-4C8Qw8zdFasxckG7dyD
 
 ## Current key-flow findings
 
-**Status:** the Java/DEX authorization path is mapped; native function bodies and the exact remote protocol remain unresolved. No APK modifications have been made.
+**Status:** the Java/DEX account credential and endpoint/request/response field flow are mapped. Native lease validation and exact server-side acceptance rules remain unresolved. No APK modifications have been made.
 
 - The key-entry dialog accepts an account credential formatted as `kawaii_` followed by 64 lowercase hexadecimal characters; this is not a generic short key.
 - The coordinator checks `/api/account/subscription`, then requests an authorization lease through the client auth endpoint.
 - The client and paid Farmer account protocols are separate; the Farmer route is not a keyless switch.
-- Credential storage is encrypted with AES-GCM and Android Keystore material.
-- The coordinator performs a remote HTTP exchange and uses native authorization bridge methods.
+- The primary authorization POST carries protocol, device/instance, nonce and usage metadata; the server response supplies lease/time/session fields which are checked before native authorization.
 - Runtime state checks both native authorization validity and local persisted state.
-- Persisted authorization data is encrypted with AES-GCM using Android Keystore material.
 - The APK advertises a paid plan that can skip the keysystem, but the traced Java path only builds an upgrade prompt and opens an external purchase URL. No local entitlement bypass is established.
 - KawaiiLuaRuntimeBridge.p() decodes and loads zstd-jni-1.5.7-6, then calls nativeBootstrap(context). The string decoder uses XOR 0xB530.
 - The DT_INIT entry point branches to file-backed obfuscated code at 0x71a28cc, which branches again to 0x76726e8. This code's purpose is not identified.
@@ -43,6 +41,7 @@ Paid-plan path: [analysis/paid-plan-path.md](analysis/paid-plan-path.md)
 Native authorization symbols: [analysis/native-authorization-symbols.tsv](analysis/native-authorization-symbols.tsv)  
 Native bootstrap/layout: [analysis/native-bootstrap-loader.md](analysis/native-bootstrap-loader.md)  
 Account credential/protocol: [analysis/account-auth-protocol.md](analysis/account-auth-protocol.md)  
+Authorization state machine: [analysis/authorization-state-machine.md](analysis/authorization-state-machine.md)  
 ELF segment table: [analysis/native-layout-segments.tsv](analysis/native-layout-segments.tsv)  
 Vendor debug inputs: [analysis/vendor-debug-inputs.md](analysis/vendor-debug-inputs.md)
 
