@@ -1,10 +1,12 @@
-# MREW — Kawaii keyless investigation
+# MREW — Kawaii key-system removal investigation
 
 ## Sole project objective
 
-Make the Kawaii 2.1.2 build use its intended free/keyless access mode without requiring a separate purchased keysystem key. Preserve the documented Kawaii account ID sign-in unless the vendor confirms a different test mode.
+Investigate an authorized standalone/keyless version of the Kawaii 2.1.2 client that does not depend on the Kawaii key-system, account credits, or key-system authorization-server availability, while preserving the actual runtime and keeping the build stable.
 
-This is **not** a project to recreate the executor, replace its UI, or reverse-engineer every feature. All investigation should stay focused on the key requirement and the minimum code/configuration involved.
+**Important terminology:** the user confirms that Kawaii itself is free to use; the issue is the key-system/credit gate, not a paid subscription. The previously documented `freeTrial` mode is an observed server-provided access state, but it is not the project's target outcome.
+
+This is **not** a project to recreate the executor, replace its UI, or reverse-engineer unrelated features. Keep the investigation focused on the key-system boundary and the smallest necessary integration changes. Do not assume that blocking all Kawaii traffic is safe: the current client also uses server-issued authorization leases, and the native validation path is not yet understood.
 
 **Authorization:** The project owner reports having received explicit permission (a "green light") from the Kawaii team to pursue this modification, but was not given source code. We will treat this as an authorized reverse-engineering effort, while keeping the work narrowly scoped to the key requirement.
 
@@ -22,7 +24,7 @@ The user-supplied ZIP contains the APK at `com.roblox.client-4C8Qw8zdFasxckG7dyD
 
 ## Current key-flow findings
 
-**Terminology correction:** The kawaii_... value is the Kawaii account ID/sign-in credential, not the separate purchased keysystem key. Official release notes confirm a free/keyless time mode; its exact 2.1.2 allowance is not yet established. See [analysis/official-access-model.md](official-access-model.md).
+**Terminology correction:** the project target is removal of the Kawaii key-system/credit dependency, not merely use of the vendor's limited freeTrial-hours mode. The `kawaii_...` value is the account ID used by the current build; its role in the credit gate is server-side and not fully established. The official freeTrial schema is documented as background evidence in [analysis/official-access-model.md](official-access-model.md).
 
 **Status:** the Java/DEX account credential and endpoint/request/response field flow are mapped. The Free trials panel is also behind the saved account credential and is not a pre-login keyless route. Native lease validation and exact server-side acceptance rules remain unresolved. No APK modifications have been made.
 
