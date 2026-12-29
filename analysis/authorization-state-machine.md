@@ -1,6 +1,6 @@
-# Kawaii authorization state machine — static model
+# Kawaii account sign-in and access state machine — static model
 
-**Purpose:** show how the account prompt, server authorization response, encrypted local state, and native runtime gate are connected.  
+**Purpose:** show how the Kawaii account ID sign-in, free/keyless or paid-time entitlement response, encrypted local state, and native runtime gate are connected.  
 **Target:** Kawaii Android client 2.750.2046 / versionCode 25104.  
 **Evidence basis:** static inspection of the supplied APK's DEX files. This is not a runtime trace.
 
@@ -9,12 +9,12 @@
     User opens Kawaii / execution requested
                     |
                     v
-        Account credential dialog
+        Kawaii account ID dialog
           class p2 / p2$a0
                     |
                     v
        q2.a(String) input validation
-       kawaii_ + 64 lowercase hex
+       account ID: kawaii_ + 64 lowercase hex
               /           \
          invalid           valid
             |                |
@@ -87,7 +87,7 @@ The selector is supplied through KawaiiLuaRuntimeBridge.j(), which returns stati
 
 ## Gate conditions established by static code
 
-The combined authorization helper checks both:
+The access response can represent free/keyless hours, regular keysystem time, and paid time. The combined authorization helper checks both:
 1. Native authorization validity through the native bridge.
 2. Presence/availability of local account credential state.
 
@@ -102,3 +102,8 @@ The execution callback references the combined/native/local checks. Therefore, t
 - Whether the vendor intends keyless to mean an automatic test lease, a different account mode, or removing user input entirely.
 
 This state machine must not be read as proof that any local preference or UI change can safely replace the server/native authorization contract.
+
+
+## Terminology note
+
+The saved kawaii_... credential is the account ID used to sign in; it is not the separately purchased keysystem key. Kawaii's official release notes document limited free/keyless hours alongside keysystem and paid time. The free-hours state is server-provided and requires account ID sign-in in this build. See analysis/official-access-model.md.
