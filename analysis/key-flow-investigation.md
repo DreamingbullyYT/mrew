@@ -101,6 +101,8 @@ The addresses are within the segment's memory range but beyond its file-backed p
 
 This is why ordinary static disassembly at those symbol addresses does not work. The native payload appears to rely on runtime-populated memory; the precise unpacking/loading mechanism has not been established. We do not claim to know the native validation algorithm.
 
+The Java bootstrap path and full PT_LOAD/DT_INIT mapping are documented separately in [analysis/native-bootstrap-loader.md](native-bootstrap-loader.md).
+
 ## 6. Paid-plan “skip keysystem” path — correction
 
 The APK contains a user-facing upgrade offer, but the traced Java implementation does not establish a local paid-entitlement bypass.
@@ -156,12 +158,18 @@ Run the native symbol inventory against the original ZIP, APK, or extracted ELF:
 
     python tools/inspect_kawaii_native_symbols.py /path/to/original-kawaii.zip
 
-Both tools use only the Python standard library and do not install or execute the APK.
+Inspect the Java bootstrap sequence and native ELF load layout:
+
+    python tools/inspect_kawaii_bootstrap.py /path/to/original-kawaii.zip
+    python tools/inspect_kawaii_native_layout.py /path/to/original-kawaii.zip
+
+All tools use only the Python standard library and do not install or execute the APK.
 
 ## 11. Evidence limitations
 
 - Static DEX and ELF analysis only; no runtime instrumentation was performed.
 - The exact authorization service URL and JSON field names remain obfuscated.
 - The native symbol names, ELF addresses, and symbol sizes are confirmed; native function bodies remain unresolved because the relevant addresses are not file-backed in this ELF.
+- The Java loader sequence is confirmed, but the DT_INIT code's purpose and the runtime materialization routine are not yet established.
 - The paid-plan text identifies an upgrade offer, not a verified entitlement check or local bypass.
 - Method offsets and symbol addresses apply only to this exact APK/library build.
