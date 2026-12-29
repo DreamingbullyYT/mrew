@@ -175,11 +175,13 @@ def read_dex(data, label):
                 # that cross the coordinator/JNI bridge boundary.
                 bridge_calls = any(
                     call_owner.endswith("/q2;")
+                    or call_owner.endswith("/r2;")
                     or (call_owner.endswith("/KawaiiLuaRuntimeBridge;") and call_name.startswith("native"))
                     for call_owner, call_name, _, _ in calls
                 )
                 is_bridge = class_name.endswith("/KawaiiLuaRuntimeBridge;")
-                if hits or class_name.endswith("/q2;") or bridge_calls or is_bridge:
+                is_paid_link_class = class_name.endswith("/r2;")
+                if hits or class_name.endswith("/q2;") or bridge_calls or is_bridge or is_paid_link_class:
                     owner, name, ret, params = methods[method_idx]
                     matches.append((class_name, name, ret, params, code_off, hits, calls, field_refs))
                     matched_classes.add(class_name)
