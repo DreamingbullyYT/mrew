@@ -101,7 +101,7 @@ The addresses are within the segment's memory range but beyond its file-backed p
 
 This is why ordinary static disassembly at those symbol addresses does not work. The native payload appears to rely on runtime-populated memory; the precise unpacking/loading mechanism has not been established. We do not claim to know the native validation algorithm.
 
-The Java bootstrap path and full PT_LOAD/DT_INIT mapping are documented separately in [analysis/native-bootstrap-loader.md](native-bootstrap-loader.md).
+The Java bootstrap path and full PT_LOAD/DT_INIT mapping are documented separately in [analysis/native-bootstrap-loader.md](native-bootstrap-loader.md). The initializer branch chain reaches 0x76726e8, whose first instruction block contains unusual constant-building and bitwise/shift operations; its role remains unknown.
 
 ## 6. Paid-plan “skip keysystem” path — correction
 
