@@ -1,0 +1,15 @@
+# Android packages and extracted binaries
+*.apk
+*.aab
+*.dex
+*.odex
+*.vdex
+*.so
+
+# Large source archives and local extraction
+*.zip
+*.7z
+*.tar
+*.tar.gz
+/extracted/
+/tmp/
