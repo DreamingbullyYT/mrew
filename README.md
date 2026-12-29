@@ -75,7 +75,7 @@ The initial package inventory is in [analysis/initial-findings.md](analysis/init
 
 ## Binary handling
 
-The original ZIP and APK are not committed. The ZIP is about 293 MB and the APK is about 210 MB, exceeding GitHub's 100 MB regular Git file limit. Keep proprietary binaries out of Git history.
+The original ZIP/APK and full extracted snapshot are distributed separately rather than committed as regular Git files: the source ZIP is about 293 MB, the APK is about 210 MB, and the complete extracted snapshot is about 178 MB compressed, exceeding GitHub's 100 MB regular Git file limit. The reproducible extractor is [tools/extract_kawaii_apk.py](tools/extract_kawaii_apk.py); see [analysis/apk-extraction.md](analysis/apk-extraction.md) for hashes, extraction details, and the snapshot layout.
 
 ## Reproduce the intake scan
 
