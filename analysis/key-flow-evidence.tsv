@@ -65,3 +65,6 @@ E63	classes4.dex / u2	<init>(JSONObject,long)	0x31141c	Global and personal time 
 E64	classes4.dex / t2$b0	a(Context,u2,long)	0x30d95c	Formats trial renewal/completion/free-hours messages from current u2 timing state.	High
 E65	classes4.dex / t2$b0	a()	0x30dad4	Builds a display object with title/source/subtitle/remaining and keysystem/refresh state fields; this is UI state, not an entitlement grant.	High
 E66	tools/inspect_kawaii_trials.py	reproducibility check	tool output	Standard-library inspector reproduces the u2 trial/account field names, t2$b0 trial UI keys/messages, and t2 Free trials page labels.	High
+E67	classes4.dex / q2	q(Context)	0x3040c8	Reads encrypted credential preference; returns null immediately when the stored entry is absent or empty.	High
+E68	classes4.dex / q2	a(Context)	0x301680	Checks q2.q(Context) before building the subscription request; null credential causes IOException before HTTP connection setup.	High
+E69	classes4.dex / v2	a(Context,int,long)	0x316020	Trial model refresh depends on q2.a(Context); therefore trial state is not fetched through this path without a saved credential.	High
