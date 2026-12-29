@@ -78,3 +78,70 @@ If the intended goal instead is anonymous use without a Kawaii account ID, that 
 - Whether Kawaii can provide a vendor-approved test entitlement or debug build for this exact APK.
 
 No production server was probed, no account credentials were used, and no APK authorization checks were changed.
+
+
+## 8. Exact access-state schema recovered from the 2.1.2 APK
+
+The DEX schema inspector in tools/inspect_kawaii_trials.py reproduces the following top-level account-status shape:
+
+- schemaVersion
+- licenseOverview
+- freeTrial
+
+The nested licenseOverview model includes separate paid-time / keysystem fields:
+
+- serverTime
+- paidRemainingSeconds
+- paidPauseReason
+- reward
+- paidSource
+- keysystem
+- hours
+- renewalSeconds
+
+It also contains an enum-like marker that includes global_trial and subscription_pause.
+
+The separate freeTrial object contains the time/usage fields:
+
+- globalTrialEndsAt
+- globalTrialRemainingSeconds
+- personalSavedThisMonthSeconds
+- personalSavedTotalSeconds
+- globalSavedSeconds
+- globalTrackingSince
+- totalSavedSeconds
+- status
+- monthlyLimit
+- usesRemaining
+- windowSeconds
+- monthResetsAt
+- nextAvailableAt
+- endsAt
+- startedAt
+- remainingSeconds
+- active
+- available
+- creditedSeconds
+- reward
+
+The trial UI-state model separately contains:
+
+- title
+- source
+- subtitle
+- remaining
+- showKeysystem
+- keysystemNote
+- keysystemStatus
+- keysystemProblem
+- refreshLabel
+- refreshEnabled
+- showDetails
+- loading
+- error
+- keysystemUrl
+- keysystemHours
+
+The decoded keysystemUrl is https://lua.paramore.su/account/keysystem.
+
+This is strong static evidence that the APK models free-trial allowance separately from paid/keysystem time. It does not disclose the current server-side quota or prove that each free state is available to every account/network.
