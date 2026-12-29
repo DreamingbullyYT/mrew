@@ -115,3 +115,12 @@ The free-trial panel is therefore a potentially useful supported account feature
 The next decisive test is a vendor-provided test account or test entitlement that has the global/personal trial states populated, plus confirmation whether the credential is required before those states can be granted. A vendor-supported no-account test lease/build would directly address the project goal.
 
 No checks have been altered and no credential or lease material has been generated or modified.
+
+
+## 6. Reproduction
+
+Run the focused schema and UI-label inspector:
+
+    python tools/inspect_kawaii_trials.py /path/to/original-kawaii.zip
+
+The tool uses only the Python standard library. It decodes only the trial/account schema names and trial UI strings. It does not report account credentials, device values, signatures/seals, or run the APK.
