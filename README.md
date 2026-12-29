@@ -39,7 +39,8 @@ Method/evidence index: [analysis/key-flow-evidence.tsv](analysis/key-flow-eviden
 Paid-plan path: [analysis/paid-plan-path.md](analysis/paid-plan-path.md)  
 Native authorization symbols: [analysis/native-authorization-symbols.tsv](analysis/native-authorization-symbols.tsv)  
 Native bootstrap/layout: [analysis/native-bootstrap-loader.md](analysis/native-bootstrap-loader.md)  
-ELF segment table: [analysis/native-layout-segments.tsv](analysis/native-layout-segments.tsv)
+ELF segment table: [analysis/native-layout-segments.tsv](analysis/native-layout-segments.tsv)  
+Vendor debug inputs: [analysis/vendor-debug-inputs.md](analysis/vendor-debug-inputs.md)
 
 Reproduce the focused DEX scan:
 
