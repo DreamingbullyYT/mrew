@@ -29,7 +29,7 @@ The user-supplied ZIP contains the APK at `com.roblox.client-4C8Qw8zdFasxckG7dyD
 - The sign-in dialog accepts the Kawaii account ID, formatted as kawaii_ followed by 64 lowercase hexadecimal characters; this is not the paid keysystem key.
 - After account sign-in, the coordinator checks `/api/account/subscription`, then requests an authorization lease through the client auth endpoint. The server-side access model includes free/keyless hours as well as keysystem/paid time.
 - The client and paid Farmer account protocols are separate; the Farmer route is not a keyless switch.
-- The Free trials page is server-driven account status. It requires a saved account ID, but this is separate from the paid keysystem key; official release notes confirm free/keyless hours exist.
+- The APK models freeTrial allowances separately from licenseOverview paid/keysystem time. Its Free trials UI has a keysystemUrl field, but no local entitlement override.
 - The primary authorization POST carries protocol, device/instance, nonce and usage metadata; the server response supplies lease/time/session fields which are checked before native authorization.
 - Runtime state checks both native authorization validity and local persisted state.
 - The APK advertises a paid plan that can skip the keysystem, but the traced Java path only builds an upgrade prompt and opens an external purchase URL. No local entitlement bypass is established.
