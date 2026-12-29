@@ -81,3 +81,28 @@ For runtime confirmation, use a Kawaii-approved diagnostic build or a controlled
 We can say that `/api/client/execution` is a distinct execution-protocol endpoint with client/Farmer variants and structured request metadata. We cannot yet say exactly what the server returns or whether it is mandatory for each execution.
 
 Therefore, the earlier shorthand “execution lease/action” should be treated as a hypothesis, not a confirmed description. More exact call-site and response-handler recovery is needed before classifying it as essential runtime traffic, optional reporting, or an authorization check.
+
+## 6. DEX call-site tracing tool
+
+The DEX navigation tool at `tools/scan_kawaii_keyflow.py` has been expanded for this investigation. In addition to the account and native-authorization coordinators, it now includes:
+
+- every method declared by the `f2` endpoint/protocol helper;
+- Kawaii-package methods that directly reference an `f2` method;
+- methods containing execution/protocol markers such as the client/Farmer execution routes, `protocol`, `nonce`, `hwid`, `instanceId`, and `usage`;
+- DEX code-item offsets and invoke targets for each matching method.
+
+Run it against the original package archive, the embedded APK, or an individual DEX file:
+
+```bash
+python tools/scan_kawaii_keyflow.py /path/to/original-kawaii.zip
+```
+
+**Status:** the scanner update is committed, but this expanded trace has not yet been run against the APK in the current working session. The Kawaii archive/APK is not present in the current conversation files, Library, or mounted workspace. Therefore, the exact caller chain, HTTP method, request body, response parser, and lifecycle timing remain unverified.
+
+This tool is a static navigation aid. A method reference or matching string identifies a candidate path; it does not by itself prove that the method runs on every script execution.
+
+## 7. Current conclusion and next input
+
+The execution endpoint is confirmed as a separate protocol family, but its runtime role is still unresolved. The next evidence needed is the **same Kawaii 2.1.2 ZIP/APK used for the earlier analysis**, or at minimum its `classes*.dex` files. Once supplied, the expanded scanner can recover the Java-side call graph and narrow the remaining questions. Native behavior may still require the vendor's debug/symbol build because the relevant JNI code is not file-backed in the supplied ELF.
+
+No endpoint behavior has been assumed from its name, and no authorization or execution checks have been modified.
