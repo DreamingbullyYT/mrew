@@ -1,0 +1,21 @@
+evidence_id	artifact/class	method/signature	dex_code_offset	observation	confidence
+E01	classes4.dex / p2$a0	a(String, Activity, TextView, boolean, LinearLayout, ScrollView, TextView)	0x3000d0	Dialog input is passed to q2.a(Context,String); q2.i(Context) and q2.e(Context) are also called.	High
+E02	classes4.dex / p2	a(Activity, String, Runnable)	0x3004f4	Dialog controller checks q2.c(Context) and q2.e(Context).	High
+E03	classes4.dex / t2	<init>(Context, int, int, int, int, int, boolean)	0x30ddc4	Contains exact UI strings “License & free time” and “Open keysystem”.	High
+E04	classes4.dex / t3	constructor / status methods	0x30f628 (reported)	Contains “License & free time” and “licenseRemaining”.	Medium
+E05	classes4.dex / q2	a(Context,String)	0x301a4c	Normalizes input then dispatches authorization work/state updates.	High
+E06	classes4.dex / q2	b(Context,String)	0x302d00	Builds JSON, performs HTTP POST, reads response and routes it to response handling.	High
+E07	classes4.dex / q2	a(Context,String,String,String,JSONObject,long)	0x301b5c	Base64-decodes response data, reads timestamp-like fields, checks digest/format and calls bridge authorize wrapper.	High
+E08	classes4.dex / q2	d(Context)	0x30378c	Calls KawaiiLuaRuntimeBridge native-validity wrapper.	High
+E09	classes4.dex / q2	e(Context)	0x303964	Calls both d(Context) and f(Context), combining native and local checks.	High
+E10	classes4.dex / q2	f(Context)	0x303af0	Uses SharedPreferences.contains for stored authorization-related state.	High
+E11	classes4.dex / q2	q(Context)	0x3040c8	Reads stored data and decrypts via Cipher AES-GCM flow with Android Keystore material.	High
+E12	classes4.dex / q2	h(Context)	0x303be4	Reads a Settings.Secure value and hashes it. Exact setting key is obfuscated.	High
+E13	classes4.dex / q2	e()	0x3037ec	Builds URL from obfuscated constants and validates URL components; endpoint unresolved.	High
+E14	classes4.dex / KawaiiLuaRuntimeBridge	nativeAuthorizationValid()	declaration	Native boolean authorization-state API.	High
+E15	classes4.dex / KawaiiLuaRuntimeBridge	nativeAuthorize(byte[],byte[])	declaration	Native boolean authorization API.	High
+E16	classes4.dex / KawaiiLuaRuntimeBridge	nativeBeginAuthorization(Context,String)	declaration	Native authorization setup API returning String[].	High
+E17	classes4.dex / KawaiiLuaRuntimeBridge	nativeRevokeAuthorization()	declaration	Native revocation API.	High
+E18	classes4.dex / KawaiiLuaRuntimeBridge	nativeSuspendExpiredAuthorization()	declaration	Native expired-authorization API.	High
+E19	classes4.dex / NativeWorkspace	I()	0x2be18c	Contains paid-plan offer to skip the keysystem. Implementation of entitlement check not yet mapped.	Medium
+E20	classes4.dex / KawaiiNativeUi	d(String,String)	0x2b9ff4	Contains action strings “keysystem” and “refreshLicense”.	Medium
