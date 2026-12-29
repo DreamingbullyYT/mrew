@@ -39,6 +39,8 @@ Observed storage metadata:
 
 The stored value is not a plaintext credential preference. The app combines encrypted local persistence with server-side validation.
 
+The credential-read method q2.q(Context) returns null when the encrypted preference entry is absent/empty. The subscription-status method q2.a(Context) checks that return value and throws an IOException before opening the network connection when no credential is available. The trial/status response is therefore behind the saved account credential in this build.
+
 ## 3. Distinct HTTP jobs
 
 Three endpoint groups are visible in the DEX. They should not be conflated.
