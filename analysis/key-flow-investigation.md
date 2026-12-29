@@ -185,3 +185,10 @@ All tools use only the Python standard library and do not install or execute the
 - The Java loader sequence is confirmed, but the DT_INIT code's purpose and the runtime materialization routine are not yet established.
 - The paid-plan text identifies an upgrade offer, not a verified entitlement check or local bypass.
 - Method offsets and symbol addresses apply only to this exact APK/library build.
+
+
+## Access-model correction and exact schema
+
+The Kawaii account ID is the sign-in identity, not the paid keysystem key. The 2.1.2 APK has separate server models for licenseOverview and freeTrial. The former contains paidRemainingSeconds, paidSource, keysystem, hours and renewalSeconds; the latter contains global/personal free-time counters and eligibility/status windows. The trial UI state separately describes whether to show the keysystem and its URL.
+
+The official release history and the exact decoded field inventory are in analysis/official-access-model.md. This confirms that the intended free/keyless hours path is a distinct product mode and that changing the account ID gate would target the wrong credential.
