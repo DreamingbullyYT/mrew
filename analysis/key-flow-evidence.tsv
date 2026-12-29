@@ -19,3 +19,14 @@ E17	classes4.dex / KawaiiLuaRuntimeBridge	nativeRevokeAuthorization()	declaratio
 E18	classes4.dex / KawaiiLuaRuntimeBridge	nativeSuspendExpiredAuthorization()	declaration	Native expired-authorization API.	High
 E19	classes4.dex / NativeWorkspace	I()	0x2be18c	Contains paid-plan offer to skip the keysystem. Implementation of entitlement check not yet mapped.	Medium
 E20	classes4.dex / KawaiiNativeUi	d(String,String)	0x2b9ff4	Contains action strings “keysystem” and “refreshLicense”.	Medium
+E19	classes4.dex / NativeWorkspace	I()	0x2be18c	Builds “upgrade” UI JSON including paid-plan skip-key-system promo text; no entitlement check shown in this method.	High
+E20	classes4.dex / NativeWorkspace	J()	0x2be210	Attempts external upgrade link via r2.b(Context); shows browser fallback toast if launch fails.	High
+E21	classes4.dex / r2	b(Context)	0x307458	Decodes a string and delegates to URI/Intent launch helper.	High
+E22	classes4.dex / r2	a(Context,String,boolean)	0x307214	Parses a URI, creates an Android Intent, and calls startActivity.	High
+E23	classes4.dex / KawaiiNativeUi	d(String,String)	0x2b9ff4	Contains UI action strings “keysystem” and “refreshLicense”.	Medium
+E24	libzstd-jni-1.5.7-6.so / JNI dynamic symbol	nativeBeginAuthorization	0x138f5ec (size 0x1e80)	Global AArch64 function symbol; address is in a memory-only PT_LOAD range.	High
+E25	libzstd-jni-1.5.7-6.so / JNI dynamic symbol	nativeAuthorize	0x1391574 (size 0x2058)	Global AArch64 function symbol; address is in a memory-only PT_LOAD range.	High
+E26	libzstd-jni-1.5.7-6.so / JNI dynamic symbol	nativeAuthorizationValid	0x1394220 (size 0x5bc)	Global AArch64 function symbol; address is in a memory-only PT_LOAD range.	High
+E27	libzstd-jni-1.5.7-6.so / JNI dynamic symbol	nativeSuspendExpiredAuthorization	0x13950a0 (size 0xa44)	Global AArch64 function symbol; address is in a memory-only PT_LOAD range.	High
+E28	libzstd-jni-1.5.7-6.so / JNI dynamic symbol	nativeRevokeAuthorization	0x1395ae4 (size 0x8c)	Global AArch64 function symbol; address is in a memory-only PT_LOAD range.	High
+E29	libzstd-jni-1.5.7-6.so / JNI dynamic symbol	JNI_OnLoad	0x1395f74 (size 0x10c)	Global AArch64 function symbol; address is in a memory-only PT_LOAD range.	High
