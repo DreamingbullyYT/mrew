@@ -6,7 +6,7 @@ Make the Kawaii Android client usable without requiring a key.
 
 This is **not** a project to recreate the executor, replace its UI, or reverse-engineer every feature. All investigation should stay focused on the key requirement and the minimum code/configuration involved.
 
-Any modification that removes a third-party access, licensing, or monetization gate must be authorized by the software's owner. Without that authorization, this workspace is limited to documenting the observed key flow and investigating legitimate keyless builds or supported configuration.
+**Authorization:** The project owner reports having received explicit permission (a "green light") from the Kawaii team to pursue this modification, but was not given source code. We will treat this as an authorized reverse-engineering effort, while keeping the work narrowly scoped to the key requirement.
 
 ## Current target
 
