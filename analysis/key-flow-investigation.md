@@ -118,7 +118,11 @@ The purchase-protection messages in KawaiiLuaRuntimeBridge are a separate featur
 
 See analysis/paid-plan-path.md for the focused evidence note.
 
-## 7. Local state and device binding
+## 7. Account credential and HTTP protocol
+
+The credential format, storage, subscription endpoint, client/Farmer route selection, request fields, response lease fields, and usage-reporting separation are documented in [analysis/account-auth-protocol.md](account-auth-protocol.md). The report omits obfuscated signature/seal values and all credential/device-specific material.
+
+## 8. Local state and device binding
 
 Static DEX references show:
 
@@ -130,7 +134,7 @@ Static DEX references show:
 
 This indicates protected local state and a device-derived input. It does not prove that the local preference alone grants access.
 
-## 8. What this rules out
+## 9. What this rules out
 
 A cosmetic change to hide the dialog is not enough.
 
@@ -140,7 +144,7 @@ The only candidate vendor-facing no-key route currently visible is the advertise
 
 No APK patch has been made.
 
-## 9. Next investigation steps
+## 10. Next investigation steps
 
 1. Ask the Kawaii team for the intended no-key build/configuration or a test entitlement for the authorized investigation.
 2. Obtain a runtime trace or vendor-provided symbol/debug build so the memory-only native functions can be examined safely and accurately.
@@ -148,7 +152,7 @@ No APK patch has been made.
 4. Determine whether the paid-plan entitlement is represented in the authorization service response or in a separate account/purchase service.
 5. Only then identify the smallest supported change and test it on a separate APK copy.
 
-## 10. Reproduction
+## 11. Reproduction
 
 Run the focused DEX navigation tool:
 
@@ -165,7 +169,7 @@ Inspect the Java bootstrap sequence and native ELF load layout:
 
 All tools use only the Python standard library and do not install or execute the APK.
 
-## 11. Evidence limitations
+## 12. Evidence limitations
 
 - Static DEX and ELF analysis only; no runtime instrumentation was performed.
 - The exact authorization service URL and JSON field names remain obfuscated.
