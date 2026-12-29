@@ -1,4 +1,4 @@
-# Kawaii account credential and authorization protocol
+# Kawaii account ID and authorization protocol
 
 **Status:** Java/DEX account protocol mapped at the field/endpoint level; native lease validation logic and the production server implementation remain unavailable.  
 **Date:** 2026-12-29  
@@ -9,11 +9,11 @@ This report records static observations only. It intentionally omits obfuscated 
 
 ## 1. Important terminology correction
 
-The app-wide prompt is not asking for an arbitrary public key URL or a generic short “key”. The Java code expects an account credential with this format:
+The app's sign-in prompt is not asking for the separately purchased keysystem key. The Java code expects the Kawaii account ID with this format:
 
     kawaii_[a-f0-9]{64}
 
-The credential is checked locally for shape, then stored encrypted and used in the account authorization flow. The UI strings refer to an account ID/sign-in. The server then decides whether the account is valid and whether the required subscription/permission exists.
+The account ID is checked locally for shape, then stored encrypted and used in the sign-in/account authorization flow. The server then decides the account's free/keyless, keysystem or paid-time access state. The separate paid keysystem key is redeemed on the official account page.
 
 For this APK, “keyless” therefore needs a precise definition from the Kawaii team: does it mean no user-entered account credential, a test/dev account that receives a lease automatically, a different entitlement, or a supported build mode? The binary alone does not establish a legitimate no-credential mode.
 
