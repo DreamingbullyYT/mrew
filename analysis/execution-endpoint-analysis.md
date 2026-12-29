@@ -145,6 +145,8 @@ A fresh string-table pass also confirmed that the bridge's reversible string tra
 
 These strings establish that the client distinguishes exhausted access, expired authorization, failed execution authorization, and a missing runtime attachment. They do **not** by themselves identify the exact branch or native condition that produces each message. They are client-side diagnostics, not decoded HTTP JSON keys.
 
+Decoded message inventory: [decoded-runtime-messages.md](decoded-runtime-messages.md).
+
 ## 9. Extracted APK snapshot
 
 The uploaded APK was unpacked into 2,442 entries and verified against the previously recorded APK hash. The extraction policy and reproducible script are documented in [apk-extraction.md](apk-extraction.md), and the tool is [extract_kawaii_apk.py](../tools/extract_kawaii_apk.py). The complete extracted tree is distributed separately because its archive exceeds GitHub's regular 100 MB file limit.
