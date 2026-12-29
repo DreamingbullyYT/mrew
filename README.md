@@ -24,7 +24,10 @@ The user-supplied ZIP contains the APK at `com.roblox.client-4C8Qw8zdFasxckG7dyD
 
 **Status:** the Java/DEX authorization path is mapped; native function bodies and the exact remote protocol remain unresolved. No APK modifications have been made.
 
-- The key-entry dialog passes its input into the obfuscated authorization coordinator `su.paramore.kawaiilua.ui.q2`.
+- The key-entry dialog accepts an account credential formatted as `kawaii_` followed by 64 lowercase hexadecimal characters; this is not a generic short key.
+- The coordinator checks `/api/account/subscription`, then requests an authorization lease through the client auth endpoint.
+- The client and paid Farmer account protocols are separate; the Farmer route is not a keyless switch.
+- Credential storage is encrypted with AES-GCM and Android Keystore material.
 - The coordinator performs a remote HTTP exchange and uses native authorization bridge methods.
 - Runtime state checks both native authorization validity and local persisted state.
 - Persisted authorization data is encrypted with AES-GCM using Android Keystore material.
@@ -39,6 +42,7 @@ Method/evidence index: [analysis/key-flow-evidence.tsv](analysis/key-flow-eviden
 Paid-plan path: [analysis/paid-plan-path.md](analysis/paid-plan-path.md)  
 Native authorization symbols: [analysis/native-authorization-symbols.tsv](analysis/native-authorization-symbols.tsv)  
 Native bootstrap/layout: [analysis/native-bootstrap-loader.md](analysis/native-bootstrap-loader.md)  
+Account credential/protocol: [analysis/account-auth-protocol.md](analysis/account-auth-protocol.md)  
 ELF segment table: [analysis/native-layout-segments.tsv](analysis/native-layout-segments.tsv)  
 Vendor debug inputs: [analysis/vendor-debug-inputs.md](analysis/vendor-debug-inputs.md)
 
