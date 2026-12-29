@@ -80,3 +80,10 @@ E78	classes4.dex / t2$b0	<init>(Context,u2,boolean,String,long)	0x30d744	Builds 
 E79	classes4.dex / t2$b0	a()	0x30dad4	Serializes trial UI state keys including showKeysystem, keysystemStatus, keysystemProblem and keysystemUrl.	High
 E80	classes4.dex / v2	a(Context,int,long)	0x316020	Refreshes account status via q2.a(Context), parses the result into u2, then posts the new model to the UI handler.	High
 E81	classes4.dex / KawaiiLuaRuntimeBridge	nativeBeginAuthorization(Context,String)	Dynamic symbol + Java wrapper	Native authorization setup is initiated with the saved account ID before the /api/client/auth lease request.	High
+E82	classes4.dex / KawaiiLuaRuntimeBridge	onExecute(String,String)	0x2b7d3c	Execution entry callback checks q2.d(context), q2.f(context), and combined q2.e(context), then schedules work on a ThreadPoolExecutor.	High
+E83	classes4.dex / q2	e(Context)	0x303964	Combined execution preflight calls both q2.d(Context) and q2.f(Context); it is distinct from the server execution exchange.	High
+E84	classes4.dex / q2	d(Context)	0x30378c	Execution preflight checks elapsed/native bridge state through KawaiiLuaRuntimeBridge.d().	High
+E85	classes4.dex / q2	f(Context)	0x303af0	Checks whether the app's private SharedPreferences contains the stored credential-related value; exact preference key is obfuscated in this pass.	High
+E86	classes4.dex / q2	a(Context,String,String,boolean)	0x302160	Execution coordinator invokes nativeBeginExecution, builds metadata through f2, selects the execution endpoint, writes a serialized JSON request, parses a boolean and Base64 string from the response, then calls nativeQueue with decoded response bytes.	High
+E87	classes4.dex / f2	a(boolean,String,String,String) and b(boolean)	0x2dc1c4 / 0x2dc420	Builds execution request metadata and selects the client/Farmer execution endpoint family; string constants are obfuscated and exact values are not decoded by this pass.	High
+E88	classes4.dex / q2	a(JSONObject)	0x302a9c	Extracts and Base64-decodes a response string for the execution response handoff; JSON property names are obfuscated in this pass.	High
