@@ -89,24 +89,19 @@ The execution coordinator's response parser reads an `optBoolean` and a `getStri
 
 The Kawaii Lua runtime and Roblox client are local components. The endpoint name alone is not evidence that Lua source is uploaded or that scripts are run on Kawaii's servers.
 
-## 5. What we need to establish next
+## 5. Remaining questions
 
-A reliable answer requires the complete DEX call chain around `f2` and the HTTP response handler. The next static pass should recover:
+The Java-side call chain is now known, but these points remain unresolved:
 
-1. All call sites of the client execution URL builder.
-2. The exact HTTP method and request-body construction at each call site.
-3. The response parser and every field it reads.
-4. Whether the call occurs on startup, script submission, execution start, execution completion, periodic refresh, or unload.
-5. Whether the request is skipped when native authorization is invalid, and what happens on timeout or server error.
-6. Whether `/api/client/usage` is called separately from execution and at what lifecycle points.
+1. The exact HTTP verb and decrypted request/response JSON property names.
+2. The semantics of the response boolean and Base64 string.
+3. Whether the server response contains a permit, execution payload, configuration, integrity result, usage state, or multiple items.
+4. Whether this coordinator runs once per submitted script, once per queued execution, or in another cadence.
+5. What native `nativeBeginExecution` and `nativeQueue` validate or consume internally.
+6. Whether `/api/client/usage` is called separately from this execution exchange and at what lifecycle points.
+7. Timeout/retry behavior and the exact behavior when local/native preflight fails.
 
 For runtime confirmation, use a Kawaii-approved diagnostic build or a controlled test session with secrets redacted. Capture only host/path, method, timing, sizes, status codes, and high-level lifecycle phase. Do not retain account IDs, authorization headers, tokens, nonces, device identifiers, or script contents.
-
-## 6. Current conclusion
-
-We can say that `/api/client/execution` is a distinct execution-protocol endpoint with client/Farmer variants and structured request metadata. We cannot yet say exactly what the server returns or whether it is mandatory for each execution.
-
-Therefore, the earlier shorthand “execution lease/action” should be treated as a hypothesis, not a confirmed description. More exact call-site and response-handler recovery is needed before classifying it as essential runtime traffic, optional reporting, or an authorization check.
 
 ## 6. DEX call-site tracing tool
 
