@@ -120,7 +120,7 @@ See analysis/paid-plan-path.md for the focused evidence note.
 
 ## 7. Free-trial path
 
-The Free trials page is a display of server-provided account/subscription allowance. Its Refresh control triggers the account status refresh, and its Open keysystem control opens the keysystem route. Personal trial time is described in the app as time-saving only while Kawaii is in use. See analysis/free-trials-path.md. No independent no-account activation path was identified.
+The Free trials page is a display of server-provided account/subscription allowance. Its Refresh control triggers the account status refresh, and its Open keysystem control opens the keysystem route. Personal trial time is described in the app as time-saving only while Kawaii is in use. The subscription request first requires a non-empty saved account credential and errors before network access if it is absent. See analysis/free-trials-path.md. No pre-login or independent no-account activation path was identified.
 
 ## 8. Account credential and HTTP protocol
 
