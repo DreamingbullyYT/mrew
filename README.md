@@ -22,12 +22,12 @@ The user-supplied ZIP contains the APK at `com.roblox.client-4C8Qw8zdFasxckG7dyD
 
 ## Current key-flow findings
 
-**Status:** the Java/DEX account credential and endpoint/request/response field flow are mapped. Native lease validation and exact server-side acceptance rules remain unresolved. No APK modifications have been made.
+**Status:** the Java/DEX account credential and endpoint/request/response field flow are mapped. The Free trials panel is also behind the saved account credential and is not a pre-login keyless route. Native lease validation and exact server-side acceptance rules remain unresolved. No APK modifications have been made.
 
 - The key-entry dialog accepts an account credential formatted as `kawaii_` followed by 64 lowercase hexadecimal characters; this is not a generic short key.
 - The coordinator checks `/api/account/subscription`, then requests an authorization lease through the client auth endpoint.
 - The client and paid Farmer account protocols are separate; the Farmer route is not a keyless switch.
-- The Free trials page is server-driven account status. Its controls refresh subscription status or open the keysystem; personal trials are described as time savings while Kawaii is in use, not a separate login.
+- The Free trials page is server-driven account status. The subscription refresh requires a saved account credential before it makes a request, so global/personal trial data is not available on the fresh no-credential path.
 - The primary authorization POST carries protocol, device/instance, nonce and usage metadata; the server response supplies lease/time/session fields which are checked before native authorization.
 - Runtime state checks both native authorization validity and local persisted state.
 - The APK advertises a paid plan that can skip the keysystem, but the traced Java path only builds an upgrade prompt and opens an external purchase URL. No local entitlement bypass is established.
