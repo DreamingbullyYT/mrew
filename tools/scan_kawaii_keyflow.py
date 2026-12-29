@@ -13,7 +13,7 @@ import zipfile
 
 KEY_RE = re.compile(
     r"key.?system|license|free time|save key|no key|skip the keysystem|"
-    r"paid plan|refreshlicense|licenseremaining|isKeySystem|noKeySystem",
+    r"paid plan|refreshlicense|licenseremaining|isKeySystem|noKeySystem|verify",
     re.IGNORECASE,
 )
 NAMESPACE = "Lsu/paramore/kawaiilua/ui/"
@@ -171,8 +171,15 @@ def read_dex(data, label):
                     continue
                 consts, calls, field_refs = scan_code(code_off)
                 hits = list(dict.fromkeys(s for s in consts if KEY_RE.search(s)))
-                # q2 is the obfuscated central coordinator; keep all its methods.
-                if hits or class_name.endswith("/q2;"):
+                # Keep the coordinator, visible key/license strings, and methods
+                # that cross the coordinator/JNI bridge boundary.
+                bridge_calls = any(
+                    call_owner.endswith("/q2;")
+                    or (call_owner.endswith("/KawaiiLuaRuntimeBridge;") and call_name.startswith("native"))
+                    for call_owner, call_name, _, _ in calls
+                )
+                is_bridge = class_name.endswith("/KawaiiLuaRuntimeBridge;")
+                if hits or class_name.endswith("/q2;") or bridge_calls or is_bridge:
                     owner, name, ret, params = methods[method_idx]
                     matches.append((class_name, name, ret, params, code_off, hits, calls, field_refs))
                     matched_classes.add(class_name)
