@@ -28,10 +28,13 @@ The user-supplied ZIP contains the APK at `com.roblox.client-4C8Qw8zdFasxckG7dyD
 - The coordinator performs a remote HTTP exchange and uses native authorization bridge methods.
 - Runtime state checks both native authorization validity and local persisted state.
 - Persisted authorization data is encrypted with AES-GCM using Android Keystore material.
-- The APK advertises a paid plan that can skip the keysystem; the entitlement implementation still needs tracing.
+- The APK advertises a paid plan that can skip the keysystem, but the traced Java path only builds an upgrade prompt and opens an external purchase URL. No local entitlement bypass is established.
+- The five authorization JNI entry points are confirmed as dynamic symbols in libzstd-jni-1.5.7-6.so. Their symbol addresses fall in a memory-only PT_LOAD region, so their bodies are not directly disassemblable from the on-disk image.
 
 Detailed report: [analysis/key-flow-investigation.md](analysis/key-flow-investigation.md)  
-Method/evidence index: [analysis/key-flow-evidence.tsv](analysis/key-flow-evidence.tsv)
+Method/evidence index: [analysis/key-flow-evidence.tsv](analysis/key-flow-evidence.tsv)  
+Paid-plan path: [analysis/paid-plan-path.md](analysis/paid-plan-path.md)  
+Native authorization symbols: [analysis/native-authorization-symbols.tsv](analysis/native-authorization-symbols.tsv)
 
 Reproduce the focused DEX scan:
 
@@ -39,7 +42,7 @@ Reproduce the focused DEX scan:
 python tools/scan_kawaii_keyflow.py /path/to/kawaii-base.apk
 ```
 
-The scanner is a navigation aid, not a decompiler. See the report for limitations and unresolved work.
+The DEX scanner is a navigation aid, not a decompiler. Inspect native authorization symbols with `python tools/inspect_kawaii_native_symbols.py /path/to/original-kawaii.zip`. Both tools use only the Python standard library and do not install or execute the APK.
 
 ## Scope
 
