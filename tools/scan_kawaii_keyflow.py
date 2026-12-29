@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Static DEX navigation aid for Kawaii key/license-related code.
+"""Static DEX navigation aid for Kawaii key/license and execution-protocol code.
 
 This is not a decompiler. It indexes const-string values and invoke references
-from DEX code items in Kawaii's UI package. It does not execute the APK.
-Uses only the Python standard library.
+from DEX code items in the Kawaii package namespace. It does not execute or
+modify the APK. Uses only the Python standard library.
 """
 import argparse
 import os
@@ -21,7 +21,7 @@ EXEC_RE = re.compile(
     r"instanceId|hwid|nonce|accountType|farmer",
     re.IGNORECASE,
 )
-NAMESPACE = "Lsu/paramore/kawaiilua/ui/"
+NAMESPACE = "Lsu/paramore/kawaiilua/"
 
 
 def uleb(data, pos):
