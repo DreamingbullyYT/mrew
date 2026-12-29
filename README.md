@@ -27,6 +27,7 @@ The user-supplied ZIP contains the APK at `com.roblox.client-4C8Qw8zdFasxckG7dyD
 - The key-entry dialog accepts an account credential formatted as `kawaii_` followed by 64 lowercase hexadecimal characters; this is not a generic short key.
 - The coordinator checks `/api/account/subscription`, then requests an authorization lease through the client auth endpoint.
 - The client and paid Farmer account protocols are separate; the Farmer route is not a keyless switch.
+- The Free trials page is server-driven account status. Its controls refresh subscription status or open the keysystem; personal trials are described as time savings while Kawaii is in use, not a separate login.
 - The primary authorization POST carries protocol, device/instance, nonce and usage metadata; the server response supplies lease/time/session fields which are checked before native authorization.
 - Runtime state checks both native authorization validity and local persisted state.
 - The APK advertises a paid plan that can skip the keysystem, but the traced Java path only builds an upgrade prompt and opens an external purchase URL. No local entitlement bypass is established.
@@ -42,6 +43,7 @@ Native authorization symbols: [analysis/native-authorization-symbols.tsv](analys
 Native bootstrap/layout: [analysis/native-bootstrap-loader.md](analysis/native-bootstrap-loader.md)  
 Account credential/protocol: [analysis/account-auth-protocol.md](analysis/account-auth-protocol.md)  
 Authorization state machine: [analysis/authorization-state-machine.md](analysis/authorization-state-machine.md)  
+Free trials path: [analysis/free-trials-path.md](analysis/free-trials-path.md)  
 ELF segment table: [analysis/native-layout-segments.tsv](analysis/native-layout-segments.tsv)  
 Vendor debug inputs: [analysis/vendor-debug-inputs.md](analysis/vendor-debug-inputs.md)
 
