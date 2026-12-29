@@ -75,6 +75,18 @@ The parser validates required objects/fields and throws on invalid or inconsiste
 
 The trial state therefore comes from the same parsed server account/subscription model used by the rest of the license page. It is not a local toggle stored in a preference or a standalone local bypass.
 
+### Credential prerequisite confirmed
+
+The prerequisite is explicit in the Java call flow:
+
+1. q2.q(Context) reads the encrypted credential entry from SharedPreferences.
+2. If that entry is empty, q2.q(Context) returns null before attempting AES-GCM decryption.
+3. q2.a(Context), the subscription-status request used by v2, calls q2.q(Context) first.
+4. If the returned credential is null, q2.a(Context) constructs and throws an IOException before opening the HTTP connection.
+5. Only when a credential exists does the method build the subscription URL and start the request.
+
+Therefore a fresh install with no saved account credential does not reach the server-backed trial model through this path. This rules out the Free trials panel as a pre-login keyless route in this APK build.
+
 ## 3. Refresh path and button behavior
 
 The state manager v2 loads and refreshes u2:
@@ -89,7 +101,7 @@ The t2 page has two visible controls:
 - Refresh: its click listener routes to r2.e(Context), which schedules/requests a subscription status refresh.
 - Open keysystem: its click listener routes to r2.c(Context), which attempts to open the keysystem destination and displays the resulting status message.
 
-No separate local “activate personal trial to skip account credential” action was identified in these button handlers.
+No separate local “activate personal trial to skip account credential” action was identified in these button handlers. More importantly, the subscription request itself is guarded by the stored account credential, so the trial data cannot be fetched on the no-credential path.
 
 ## 4. What this means for the keyless goal
 
