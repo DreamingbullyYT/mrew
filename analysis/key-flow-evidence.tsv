@@ -68,3 +68,10 @@ E66	tools/inspect_kawaii_trials.py	reproducibility check	tool output	Standard-li
 E67	classes4.dex / q2	q(Context)	0x3040c8	Reads encrypted credential preference; returns null immediately when the stored entry is absent or empty.	High
 E68	classes4.dex / q2	a(Context)	0x301680	Checks q2.q(Context) before building the subscription request; null credential causes IOException before HTTP connection setup.	High
 E69	classes4.dex / v2	a(Context,int,long)	0x316020	Trial model refresh depends on q2.a(Context); therefore trial state is not fetched through this path without a saved credential.	High
+E70	classes4.dex / u2	<init>(JSONObject,long)	0x31141c	Top-level account response has distinct schemaVersion, licenseOverview and freeTrial objects.	High
+E71	classes4.dex / u2	<init>(JSONObject,long)	0x31141c	licenseOverview fields include serverTime, paidRemainingSeconds, paidPauseReason, reward, paidSource, keysystem, hours and renewalSeconds.	High
+E72	classes4.dex / u2	<init>(JSONObject,long)	0x31141c	freeTrial fields include global/personal counters, status, monthlyLimit, usesRemaining, time windows, active, available, creditedSeconds and reward.	High
+E73	classes4.dex / t2$b0	a()	0x30dad4	Trial UI state includes showKeysystem, keysystemNote, keysystemStatus, keysystemProblem, refreshLabel, refreshEnabled and keysystemUrl.	High
+E74	classes4.dex / t2$b0	a()	0x30dad4	Decoded keysystemUrl is https://lua.paramore.su/account/keysystem; this is UI navigation state, not the freeTrial allowance itself.	High
+E75	classes4.dex / t2$b0	a()	0x30dad4	UI state includes keysystemHours separately from remaining/freeTrial display.	High
+E76	classes4.dex / DEX inspector	inspect_kawaii_trials.py	tool output	Reproduces the licenseOverview/freeTrial schema and keysystem UI-state fields from classes4.dex.	High
