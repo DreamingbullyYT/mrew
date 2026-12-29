@@ -129,3 +129,22 @@ The endpoint is not just a generic account-status refresh. The Java client start
 However, it is still not proven that the endpoint executes scripts remotely, nor what exact authorization or payload semantics its response carries. The DEX string constants used for HTTP methods and JSON keys are obfuscated. The native implementation is in the stripped ARM64 library, so understanding `nativeBeginExecution` and `nativeQueue` may require the vendor's debug/symbol build or further native analysis.
 
 No authorization or execution checks have been modified. The next safe step is to finish mapping the obfuscated string decoder and document the decoded protocol fields, then compare that with a vendor-approved diagnostic trace with secrets redacted.
+
+
+## 8. Decoded runtime messages
+
+A fresh string-table pass also confirmed that the bridge's reversible string transform uses XOR key `0xB530`. Decoding the relevant DEX string entries reveals these user-facing runtime states:
+
+- "You're out of free and paid time. Complete the keysystem or buy a key at lua.paramore.su to run scripts."
+- "Your Kawaii access is active again. Run the script again."
+- "Authorization expired during VM construction. Rejoin after sign-in."
+- "Execution authorization failed."
+- "Kawaii authorization expired. Sign in before running scripts."
+- "Kawaii authorization is unavailable. Check your connection and try again."
+- "Kawaii's in-game Luau runtime is not attached. Open the patched Roblox client."
+
+These strings establish that the client distinguishes exhausted access, expired authorization, failed execution authorization, and a missing runtime attachment. They do **not** by themselves identify the exact branch or native condition that produces each message. They are client-side diagnostics, not decoded HTTP JSON keys.
+
+## 9. Extracted APK snapshot
+
+The uploaded APK was unpacked into 2,442 entries and verified against the previously recorded APK hash. The extraction policy and reproducible script are documented in [apk-extraction.md](apk-extraction.md), and the tool is [extract_kawaii_apk.py](../tools/extract_kawaii_apk.py). The complete extracted tree is distributed separately because its archive exceeds GitHub's regular 100 MB file limit.
