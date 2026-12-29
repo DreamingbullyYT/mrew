@@ -1,6 +1,6 @@
 # Kawaii Free trials panel — static DEX investigation
 
-**Status:** trial model and UI interactions traced to the account-subscription refresh path. No supported no-account/keyless mode established.  
+**Status:** the app's Free trials/free-hours model and UI interactions are traced to the account-subscription refresh path. This is part of Kawaii's supported free/keyless access model, but requires the documented account ID sign-in; it is not anonymous/no-account access.  
 **Target:** Kawaii Android client 2.750.2046, versionCode 25104.  
 **Source:** classes4.dex from the supplied APK. Static analysis only.
 
@@ -73,7 +73,7 @@ The personal-trial status values accepted by the parser include:
 
 The parser validates required objects/fields and throws on invalid or inconsistent allowance, trial window, paid clock, license, or account structures.
 
-The trial state therefore comes from the same parsed server account/subscription model used by the rest of the license page. It is not a local toggle stored in a preference or a standalone local bypass.
+The trial state therefore comes from the same parsed server account/subscription model used by the rest of the license page. It is not a local toggle stored in a preference. Kawaii's official release notes call its limited free-hours mode “free keyless usage”; see analysis/official-access-model.md. The account ID is still required to obtain this server-provided state.
 
 ### Credential prerequisite confirmed
 
@@ -120,7 +120,7 @@ Not confirmed:
 - Whether global trial access suppresses native authorization or merely provides time within an already-authorized account.
 - Whether a test/developer entitlement can remove the account credential requirement.
 
-The free-trial panel is therefore a potentially useful supported account feature, but not a proven permanent keyless mode. The normal account credential flow remains in place.
+The free-trial panel is the client-visible representation of Kawaii's supported free-hours/keyless mode, but it is limited and server-controlled. The normal account ID sign-in flow remains in place. The exact free-hour quota for 2.1.2 is not established by the older release note.
 
 ## 5. Next step
 
