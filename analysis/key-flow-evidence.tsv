@@ -52,3 +52,15 @@ E50	classes4.dex / f2	a(boolean,JSONObject,String)	DEX helper method	Inspects pr
 E51	classes4.dex / q2	a(Context,String,String,String,JSONObject,long)	0x301b5c	Reads lease, serverTime, leaseExpiresAt, subscriptionUntil, refreshAt, and session response fields before native authorization.	High
 E52	classes4.dex / q2	HTTP request builders	various	Uses /api/client/usage as a separate usage-reporting endpoint; not the primary authorization endpoint.	High
 E53	classes4.dex / KawaiiLuaRuntimeBridge	j()	DEX method	Returns static flag N passed as the f2 client/Farmer selector; N is also set during unload lifecycle, so meaning remains unresolved.	High
+E54	classes4.dex / t2	constructor	0x30ddc4	Creates Free trials panel with Personal trial, Global trial left, This month, Personal this month, Personal total and Global total rows.	High
+E55	classes4.dex / t2	constructor	0x30ddc4	Displays “Savings are already included. Personal trials save time only while you use Kawaii.”	High
+E56	classes4.dex / t2	constructor	0x30ddc4	Refresh and Open keysystem controls are assigned separate click listeners.	High
+E57	classes4.dex / t2	a(View) / b(View)	0x30e700 / 0x30ea6c	One listener dispatches to r2.c(Context) and the other to r2.e(Context).	High
+E58	classes4.dex / r2	c(Context)	0x307494	Open-key-system handler calls the keysystem URI action helper and displays a status toast.	High
+E59	classes4.dex / r2	e(Context)	0x307668	Refresh handler requests/schedules v2 account-status refresh.	High
+E60	classes4.dex / v2	a(Context,int,long)	0x316020	Calls q2.a(Context), parses response into u2, then updates state.	High
+E61	classes4.dex / u2	<init>(JSONObject,long)	0x31141c	Parses account fields including schemaVersion, licenseOverview and freeTrial; validates allowance/status/window fields.	High
+E62	classes4.dex / u2	<init>(JSONObject,long)	0x31141c	Personal trial fields include status, monthlyLimit, usesRemaining, windowSeconds, monthResetsAt, nextAvailableAt, endsAt, startedAt, remainingSeconds, active, available.	High
+E63	classes4.dex / u2	<init>(JSONObject,long)	0x31141c	Global and personal time fields include globalTrialEndsAt, globalTrialRemainingSeconds, personalSavedThisMonthSeconds, personalSavedTotalSeconds, globalSavedSeconds and totalSavedSeconds.	High
+E64	classes4.dex / t2$b0	a(Context,u2,long)	0x30d95c	Formats trial renewal/completion/free-hours messages from current u2 timing state.	High
+E65	classes4.dex / t2$b0	a()	0x30dad4	Builds a display object with title/source/subtitle/remaining and keysystem/refresh state fields; this is UI state, not an entitlement grant.	High
