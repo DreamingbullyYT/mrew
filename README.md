@@ -2,7 +2,7 @@
 
 ## Sole project objective
 
-Make the Kawaii Android client usable without requiring a key.
+Make the Kawaii 2.1.2 build use its intended free/keyless access mode without requiring a separate purchased keysystem key. Preserve the documented Kawaii account ID sign-in unless the vendor confirms a different test mode.
 
 This is **not** a project to recreate the executor, replace its UI, or reverse-engineer every feature. All investigation should stay focused on the key requirement and the minimum code/configuration involved.
 
@@ -22,12 +22,14 @@ The user-supplied ZIP contains the APK at `com.roblox.client-4C8Qw8zdFasxckG7dyD
 
 ## Current key-flow findings
 
+**Terminology correction:** The kawaii_... value is the Kawaii account ID/sign-in credential, not the separate purchased keysystem key. Official release notes confirm a free/keyless time mode; its exact 2.1.2 allowance is not yet established. See [analysis/official-access-model.md](official-access-model.md).
+
 **Status:** the Java/DEX account credential and endpoint/request/response field flow are mapped. The Free trials panel is also behind the saved account credential and is not a pre-login keyless route. Native lease validation and exact server-side acceptance rules remain unresolved. No APK modifications have been made.
 
-- The key-entry dialog accepts an account credential formatted as `kawaii_` followed by 64 lowercase hexadecimal characters; this is not a generic short key.
-- The coordinator checks `/api/account/subscription`, then requests an authorization lease through the client auth endpoint.
+- The sign-in dialog accepts the Kawaii account ID, formatted as kawaii_ followed by 64 lowercase hexadecimal characters; this is not the paid keysystem key.
+- After account sign-in, the coordinator checks `/api/account/subscription`, then requests an authorization lease through the client auth endpoint. The server-side access model includes free/keyless hours as well as keysystem/paid time.
 - The client and paid Farmer account protocols are separate; the Farmer route is not a keyless switch.
-- The Free trials page is server-driven account status. The subscription refresh requires a saved account credential before it makes a request, so global/personal trial data is not available on the fresh no-credential path.
+- The Free trials page is server-driven account status. It requires a saved account ID, but this is separate from the paid keysystem key; official release notes confirm free/keyless hours exist.
 - The primary authorization POST carries protocol, device/instance, nonce and usage metadata; the server response supplies lease/time/session fields which are checked before native authorization.
 - Runtime state checks both native authorization validity and local persisted state.
 - The APK advertises a paid plan that can skip the keysystem, but the traced Java path only builds an upgrade prompt and opens an external purchase URL. No local entitlement bypass is established.
@@ -42,6 +44,7 @@ Paid-plan path: [analysis/paid-plan-path.md](analysis/paid-plan-path.md)
 Native authorization symbols: [analysis/native-authorization-symbols.tsv](analysis/native-authorization-symbols.tsv)  
 Native bootstrap/layout: [analysis/native-bootstrap-loader.md](analysis/native-bootstrap-loader.md)  
 Account credential/protocol: [analysis/account-auth-protocol.md](analysis/account-auth-protocol.md)  
+Official access model: [analysis/official-access-model.md](analysis/official-access-model.md)  
 Authorization state machine: [analysis/authorization-state-machine.md](analysis/authorization-state-machine.md)  
 Free trials path: [analysis/free-trials-path.md](analysis/free-trials-path.md)  
 ELF segment table: [analysis/native-layout-segments.tsv](analysis/native-layout-segments.tsv)  
