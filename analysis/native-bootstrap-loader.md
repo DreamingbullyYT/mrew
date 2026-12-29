@@ -103,7 +103,7 @@ The dynamic section reports:
 - DT_FINI_ARRAY = 0x2595078, size 0x10. This address is also in PT_LOAD[2], a memory-only segment.
 - DT_FINI = 0x494f284, which is file-backed.
 
-The visible DT_INIT branch chain reaches file-backed but heavily obfuscated code. The current static pass has not established which routine copies, decompresses, decrypts, maps, or registers the Kawaii JNI code.
+The visible DT_INIT branch chain reaches file-backed but heavily obfuscated code. At 0x76726e8, the first instructions build a constant in x22 with MOVZ/MOVK, then apply ORN, LSL/LSR, and UBFX operations before saving registers. This unusual sequence is opaque in context; it is not enough to label the code a decryptor or unpacker. The current static pass has not established which routine copies, decompresses, decrypts, maps, or registers the Kawaii JNI code.
 
 Because JNI_OnLoad itself is located in memory-only space, some initialization/materialization mechanism must make that entry point executable before the VM can successfully use it. The file-backed DT_INIT path is the strongest initialization lead, but its exact behavior is not yet demonstrated.
 
