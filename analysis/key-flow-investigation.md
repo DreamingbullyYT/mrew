@@ -9,7 +9,7 @@ This is a focused, static investigation of the key/license requirement. No APK m
 
 ## 1. Main finding
 
-The app-wide key system is a Java/Kotlin + native authorization flow:
+The app's account sign-in and access-lease flow is a Java/Kotlin + native authorization flow. The kawaii_... value is the account ID, not the separate purchase key:
 
 1. A key-entry dialog passes the entered value into an obfuscated coordinator.
 2. The coordinator makes a remote HTTP authorization request.
@@ -118,15 +118,19 @@ The purchase-protection messages in KawaiiLuaRuntimeBridge are a separate featur
 
 See analysis/paid-plan-path.md for the focused evidence note.
 
-## 7. Free-trial path
+## 7. Account ID versus paid keysystem
+
+The kawaii_... string is the Kawaii account ID/sign-in credential, not the paid keysystem key. Kawaii's official release notes document a distinct free/keyless-hours mode alongside keysystem and paid time. See [analysis/official-access-model.md](official-access-model.md) for the official documentation cross-check and corrected project objective.
+
+## 8. Free-trial path
 
 The Free trials page is a display of server-provided account/subscription allowance. Its Refresh control triggers the account status refresh, and its Open keysystem control opens the keysystem route. Personal trial time is described in the app as time-saving only while Kawaii is in use. The subscription request first requires a non-empty saved account credential and errors before network access if it is absent. See analysis/free-trials-path.md. No pre-login or independent no-account activation path was identified.
 
-## 8. Account credential and HTTP protocol
+## 9. Account credential and HTTP protocol
 
 The credential format, storage, subscription endpoint, client/Farmer route selection, request fields, response lease fields, and usage-reporting separation are documented in [analysis/account-auth-protocol.md](account-auth-protocol.md). The report omits obfuscated signature/seal values and all credential/device-specific material.
 
-## 9. Local state and device binding
+## 10. Local state and device binding
 
 Static DEX references show:
 
@@ -138,7 +142,7 @@ Static DEX references show:
 
 This indicates protected local state and a device-derived input. It does not prove that the local preference alone grants access.
 
-## 10. What this rules out
+## 11. What this rules out
 
 A cosmetic change to hide the dialog is not enough.
 
@@ -148,7 +152,7 @@ The only candidate vendor-facing no-key route currently visible is the advertise
 
 No APK patch has been made.
 
-## 11. Next investigation steps
+## 12. Next investigation steps
 
 1. Ask the Kawaii team for the intended no-key build/configuration or a test entitlement for the authorized investigation.
 2. Obtain a runtime trace or vendor-provided symbol/debug build so the memory-only native functions can be examined safely and accurately.
@@ -156,7 +160,7 @@ No APK patch has been made.
 4. Determine whether the paid-plan entitlement is represented in the authorization service response or in a separate account/purchase service.
 5. Only then identify the smallest supported change and test it on a separate APK copy.
 
-## 12. Reproduction
+## 13. Reproduction
 
 Run the focused DEX navigation tool:
 
@@ -173,7 +177,7 @@ Inspect the Java bootstrap sequence and native ELF load layout:
 
 All tools use only the Python standard library and do not install or execute the APK.
 
-## 13. Evidence limitations
+## 14. Evidence limitations
 
 - Static DEX and ELF analysis only; no runtime instrumentation was performed.
 - The exact authorization service URL and JSON field names remain obfuscated.
