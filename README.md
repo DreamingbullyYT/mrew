@@ -45,6 +45,8 @@ Native authorization symbols: [analysis/native-authorization-symbols.tsv](analys
 Native bootstrap/layout: [analysis/native-bootstrap-loader.md](analysis/native-bootstrap-loader.md)  
 Account credential/protocol: [analysis/account-auth-protocol.md](analysis/account-auth-protocol.md)  
 Official access model: [analysis/official-access-model.md](analysis/official-access-model.md)  
+Free/keyless execution flow: [analysis/free-keyless-access-flow.md](analysis/free-keyless-access-flow.md)  
+Free-mode test plan: [analysis/free-keyless-validation-plan.md](analysis/free-keyless-validation-plan.md)  
 Authorization state machine: [analysis/authorization-state-machine.md](analysis/authorization-state-machine.md)  
 Free trials path: [analysis/free-trials-path.md](analysis/free-trials-path.md)  
 ELF segment table: [analysis/native-layout-segments.tsv](analysis/native-layout-segments.tsv)  
@@ -56,7 +58,7 @@ Reproduce the focused DEX scan:
 python tools/scan_kawaii_keyflow.py /path/to/kawaii-base.apk
 ```
 
-The DEX scanner is a navigation aid, not a decompiler. Inspect the bootstrap sequence with `python tools/inspect_kawaii_bootstrap.py /path/to/original-kawaii.zip`; inspect ELF segments/imports with `python tools/inspect_kawaii_native_layout.py /path/to/original-kawaii.zip`; inspect focused authorization symbols with `python tools/inspect_kawaii_native_symbols.py /path/to/original-kawaii.zip`. These tools use only the Python standard library and do not install or execute the APK.
+The DEX scanner is a navigation aid, not a decompiler. For the supported free/keyless path, preserve account ID sign-in and validate the server-issued freeTrial lease described in the linked access-flow report. Inspect the bootstrap sequence with `python tools/inspect_kawaii_bootstrap.py /path/to/original-kawaii.zip`; inspect ELF segments/imports with `python tools/inspect_kawaii_native_layout.py /path/to/original-kawaii.zip`; inspect focused authorization symbols with `python tools/inspect_kawaii_native_symbols.py /path/to/original-kawaii.zip`. These tools use only the Python standard library and do not install or execute the APK.
 
 ## Scope
 
