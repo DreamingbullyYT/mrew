@@ -1,7 +1,7 @@
 # Kawaii client execution endpoint — what the current evidence shows
 
 **Target:** Kawaii Android client 2.1.2 / Roblox 2.750.2046 / versionCode 25104.  
-**Status:** endpoint family and request metadata helper mapped; exact call sites, response schema, and runtime effect are not yet fully recovered.  
+**Status:** original archive rechecked; Java-side execution call chain recovered through the HTTP response handoff. Exact HTTP verb, decrypted field names, server semantics, and native-side behavior remain unresolved.  
 **Important distinction:** this report describes the APK's *client/server execution protocol*. It does not claim that the endpoint itself executes Lua scripts on the server.
 
 ## 1. Confirmed endpoint family
@@ -39,18 +39,44 @@ Interpretation, with confidence labels:
 
 Do not treat field names as a complete protocol specification.
 
-## 3. What the execution endpoint appears to do
+## 3. Recovered Java-side execution call chain
 
-The static evidence supports the following limited conclusion:
+The uploaded archive was rechecked against the earlier artifact: ZIP SHA-256 `5a246e38f2ee5e89a97091d22263fdcd956d78600aec0303600eef2523fbf298`; embedded APK SHA-256 `1169ba4901df00a56bd32f6efd016fa5a8d301393596569da756f05cd4e73ad1`. The APK contains `classes.dex` through `classes4.dex`. The following findings come from a fresh static pass over those DEX files.
 
-- The client has a distinct execution-related request path in addition to its initial authorization/lease path.
-- The endpoint is paired with the authorization route for the same product mode.
-- The helper layer builds and inspects protocol metadata around that request.
-- The app's execution callback separately checks the combined local/native authorization state before proceeding.
+### Entry point
 
-That suggests the execution endpoint participates in an execution-time client/server protocol, potentially validating or refreshing execution permission/state. **It does not yet prove** whether it returns a per-run permit, a short-lived execution lease, configuration, accounting information, or some combination.
+`KawaiiLuaRuntimeBridge.onExecute(String, String)` (classes4.dex, code item offset `0x2b7d3c`) is the Java callback entered for an execution request. It:
 
-The currently indexed evidence does not show the full call site, exact HTTP method, request body, response fields, or whether the endpoint is contacted once per script, once per session, or periodically. Those are the next facts to recover.
+1. obtains the application context;
+2. checks `q2.d(context)` and `q2.f(context)`;
+3. checks the combined `q2.e(context)` gate;
+4. validates/normalizes the two input strings through bridge helpers;
+5. schedules the execution work on a `ThreadPoolExecutor`.
+
+The exact user-visible meaning of both input strings is not decoded in this pass.
+
+### Execution request coordinator
+
+`q2.a(Context, String, String, boolean)` (classes4.dex, code item offset `0x302160`) is the key execution coordinator. Its invoke sequence includes:
+
+- local/native preflight (`q2.d`, `q2.i`, `q2.q`);
+- `KawaiiLuaRuntimeBridge.nativeBeginExecution(String, String)`;
+- request metadata construction through `f2.a(boolean, String, String, String)`;
+- endpoint selection through `f2.b(boolean)`;
+- URL/HTTP connection setup and writing a serialized JSON request body;
+- reading the HTTP response;
+- parsing a boolean result and a string field, Base64-decoding response material;
+- passing the decoded response material to `KawaiiLuaRuntimeBridge.nativeQueue(String, String, byte[], byte[])`.
+
+The method also disconnects the HTTP connection and clears temporary byte arrays on success and error paths. This proves that the execution endpoint is part of a request/response handoff to the local native runtime. It does **not** prove that the server executes the Lua source. The actual HTTP verb is still not recovered because the method/constant strings are obfuscated in the DEX.
+
+### Authorization gates are separate from the execution exchange
+
+The call graph shows `q2.e(Context)` calls both `q2.d(Context)` and `q2.f(Context)`. `q2.d` checks elapsed/native bridge state; `q2.f` checks for a stored value in the app's private preferences. The earlier account-auth analysis identifies the saved account credential and native authorization lease as separate gates. This reinforces that the execution request is not simply the initial account login request.
+
+The execution coordinator's response parser reads an `optBoolean` and a `getString`, then Base64-decodes the string before handing bytes to native code. The actual JSON property names are themselves obfuscated and were not decoded in this pass. We therefore cannot label them as `permit`, `lease`, `script`, or any other semantic field without further evidence.
+
+**Current interpretation:** this endpoint is a per-execution or execution-work-item protocol bridge: Java starts a native execution operation, performs a server request, then queues response material back into the native runtime. Whether it is a permission check, payload/config delivery, integrity exchange, accounting operation, or combination remains unknown.
 
 ## 4. How it differs from the other requests
 
@@ -97,12 +123,14 @@ Run it against the original package archive, the embedded APK, or an individual 
 python tools/scan_kawaii_keyflow.py /path/to/original-kawaii.zip
 ```
 
-**Status:** the scanner update is committed, but this expanded trace has not yet been run against the APK in the current working session. The Kawaii archive/APK is not present in the current conversation files, Library, or mounted workspace. Therefore, the exact caller chain, HTTP method, request body, response parser, and lifecycle timing remain unverified.
+**Status:** the uploaded archive is now available and has been scanned. The Java-side execution coordinator and its native handoff are recovered as described above. The existing scanner remains a navigation aid; the detailed method/call sequence was confirmed with a direct DEX code-item pass. The original archive is not committed to GitHub.
 
 This tool is a static navigation aid. A method reference or matching string identifies a candidate path; it does not by itself prove that the method runs on every script execution.
 
-## 7. Current conclusion and next input
+## 7. Current conclusion and next evidence
 
-The execution endpoint is confirmed as a separate protocol family, but its runtime role is still unresolved. The next evidence needed is the **same Kawaii 2.1.2 ZIP/APK used for the earlier analysis**, or at minimum its `classes*.dex` files. Once supplied, the expanded scanner can recover the Java-side call graph and narrow the remaining questions. Native behavior may still require the vendor's debug/symbol build because the relevant JNI code is not file-backed in the supplied ELF.
+The endpoint is not just a generic account-status refresh. The Java client starts a native execution operation, constructs an execution-protocol request, exchanges data with the selected client/Farmer endpoint, then queues decoded response bytes back into the native runtime. This is the strongest evidence so far that the endpoint participates directly in the execution pipeline.
 
-No endpoint behavior has been assumed from its name, and no authorization or execution checks have been modified.
+However, it is still not proven that the endpoint executes scripts remotely, nor what exact authorization or payload semantics its response carries. The DEX string constants used for HTTP methods and JSON keys are obfuscated. The native implementation is in the stripped ARM64 library, so understanding `nativeBeginExecution` and `nativeQueue` may require the vendor's debug/symbol build or further native analysis.
+
+No authorization or execution checks have been modified. The next safe step is to finish mapping the obfuscated string decoder and document the decoded protocol fields, then compare that with a vendor-approved diagnostic trace with secrets redacted.
