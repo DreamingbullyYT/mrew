@@ -43,6 +43,7 @@ Method/evidence index: [analysis/key-flow-evidence.tsv](analysis/key-flow-eviden
 Paid-plan path: [analysis/paid-plan-path.md](analysis/paid-plan-path.md)  
 Native authorization symbols: [analysis/native-authorization-symbols.tsv](analysis/native-authorization-symbols.tsv)  
 Native bootstrap/layout: [analysis/native-bootstrap-loader.md](analysis/native-bootstrap-loader.md)  
+Server communication map: [analysis/server-communication-map.md](analysis/server-communication-map.md)
 Account credential/protocol: [analysis/account-auth-protocol.md](analysis/account-auth-protocol.md)  
 Official access model: [analysis/official-access-model.md](analysis/official-access-model.md)  
 Free/keyless execution flow: [analysis/free-keyless-access-flow.md](analysis/free-keyless-access-flow.md)  
