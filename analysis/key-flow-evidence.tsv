@@ -1,32 +1,38 @@
 evidence_id	artifact/class	method/signature	dex_code_offset	observation	confidence
-E01	classes4.dex / p2$a0	a(String, Activity, TextView, boolean, LinearLayout, ScrollView, TextView)	0x3000d0	Dialog input is passed to q2.a(Context,String); q2.i(Context) and q2.e(Context) are also called.	High
+E01	classes4.dex / p2$a0	a(String, Activity, TextView, boolean, LinearLayout, ScrollView, TextView)	0x3000d0	Dialog input is passed to q2.a(Context,String), with q2.i(Context) and q2.e(Context) calls.	High
 E02	classes4.dex / p2	a(Activity, String, Runnable)	0x3004f4	Dialog controller checks q2.c(Context) and q2.e(Context).	High
-E03	classes4.dex / t2	<init>(Context, int, int, int, int, int, boolean)	0x30ddc4	Contains exact UI strings “License & free time” and “Open keysystem”.	High
-E04	classes4.dex / t3	constructor / status methods	0x30f628 (reported)	Contains “License & free time” and “licenseRemaining”.	Medium
-E05	classes4.dex / q2	a(Context,String)	0x301a4c	Normalizes input then dispatches authorization work/state updates.	High
-E06	classes4.dex / q2	b(Context,String)	0x302d00	Builds JSON, performs HTTP POST, reads response and routes it to response handling.	High
-E07	classes4.dex / q2	a(Context,String,String,String,JSONObject,long)	0x301b5c	Base64-decodes response data, reads timestamp-like fields, checks digest/format and calls bridge authorize wrapper.	High
-E08	classes4.dex / q2	d(Context)	0x30378c	Calls KawaiiLuaRuntimeBridge native-validity wrapper.	High
-E09	classes4.dex / q2	e(Context)	0x303964	Calls both d(Context) and f(Context), combining native and local checks.	High
-E10	classes4.dex / q2	f(Context)	0x303af0	Uses SharedPreferences.contains for stored authorization-related state.	High
-E11	classes4.dex / q2	q(Context)	0x3040c8	Reads stored data and decrypts via Cipher AES-GCM flow with Android Keystore material.	High
-E12	classes4.dex / q2	h(Context)	0x303be4	Reads a Settings.Secure value and hashes it. Exact setting key is obfuscated.	High
-E13	classes4.dex / q2	e()	0x3037ec	Builds URL from obfuscated constants and validates URL components; endpoint unresolved.	High
-E14	classes4.dex / KawaiiLuaRuntimeBridge	nativeAuthorizationValid()	declaration	Native boolean authorization-state API.	High
-E15	classes4.dex / KawaiiLuaRuntimeBridge	nativeAuthorize(byte[],byte[])	declaration	Native boolean authorization API.	High
-E16	classes4.dex / KawaiiLuaRuntimeBridge	nativeBeginAuthorization(Context,String)	declaration	Native authorization setup API returning String[].	High
-E17	classes4.dex / KawaiiLuaRuntimeBridge	nativeRevokeAuthorization()	declaration	Native revocation API.	High
-E18	classes4.dex / KawaiiLuaRuntimeBridge	nativeSuspendExpiredAuthorization()	declaration	Native expired-authorization API.	High
-E19	classes4.dex / NativeWorkspace	I()	0x2be18c	Contains paid-plan offer to skip the keysystem. Implementation of entitlement check not yet mapped.	Medium
-E20	classes4.dex / KawaiiNativeUi	d(String,String)	0x2b9ff4	Contains action strings “keysystem” and “refreshLicense”.	Medium
-E19	classes4.dex / NativeWorkspace	I()	0x2be18c	Builds “upgrade” UI JSON including paid-plan skip-key-system promo text; no entitlement check shown in this method.	High
+E03	classes4.dex / t2	<init>(Context, int, int, int, int, int, boolean)	0x30ddc4	Contains License & free time, Open keysystem, and Free trials.	High
+E04	classes4.dex / t3	a(Context)	0x30f628	Builds license status JSON using SharedPreferences and licenseRemaining/key strings.	High
+E05	classes4.dex / q2	a(Context,String)	0x301a4c	Normalizes input and dispatches authorization work.	High
+E06	classes4.dex / q2	b(Context,String)	0x302d00	Calls native authorization setup wrapper, constructs HTTP request, reads response and routes it.	High
+E07	classes4.dex / q2	a(Context,String,String,String,JSONObject,long)	0x301b5c	Parses response fields, Base64-decodes material, checks digest/format and calls bridge authorize wrapper.	High
+E08	classes4.dex / q2	d(Context)	0x30378c	Queries native authorization validity.	High
+E09	classes4.dex / q2	e(Context)	0x303964	Combines native validity and local state.	High
+E10	classes4.dex / q2	f(Context)	0x303af0	Checks SharedPreferences for stored authorization-related state.	High
+E11	classes4.dex / q2	q(Context)	0x3040c8	Reads and decrypts stored data using AES-GCM and Android Keystore.	High
+E12	classes4.dex / q2	h(Context)	0x303be4	Reads a Settings.Secure value and hashes it; exact key is obfuscated.	High
+E13	classes4.dex / q2	e()	0x3037ec	Builds and validates authorization service URL from obfuscated constants.	High
+E14	classes4.dex / KawaiiLuaRuntimeBridge	a(Context,String)	0x2b55bc	Wrapper calls nativeBeginAuthorization.	High
+E15	classes4.dex / KawaiiLuaRuntimeBridge	a(byte[],byte[])	0x2b5510	Wrapper calls nativeAuthorize.	High
+E16	classes4.dex / KawaiiLuaRuntimeBridge	d()	0x2b5dec	Wrapper calls nativeAuthorizationValid.	High
+E17	classes4.dex / KawaiiLuaRuntimeBridge	e()	0x2b5ea4	Wrapper calls nativeRevokeAuthorization.	High
+E18	classes4.dex / KawaiiLuaRuntimeBridge	f()	0x2b5fe4	Wrapper calls nativeSuspendExpiredAuthorization.	High
+E19	classes4.dex / NativeWorkspace	I()	0x2be18c	Builds upgrade UI JSON with promo text; no local entitlement check shown in this method.	High
 E20	classes4.dex / NativeWorkspace	J()	0x2be210	Attempts external upgrade link via r2.b(Context); shows browser fallback toast if launch fails.	High
 E21	classes4.dex / r2	b(Context)	0x307458	Decodes a string and delegates to URI/Intent launch helper.	High
 E22	classes4.dex / r2	a(Context,String,boolean)	0x307214	Parses a URI, creates an Android Intent, and calls startActivity.	High
-E23	classes4.dex / KawaiiNativeUi	d(String,String)	0x2b9ff4	Contains UI action strings “keysystem” and “refreshLicense”.	Medium
-E24	libzstd-jni-1.5.7-6.so / JNI dynamic symbol	nativeBeginAuthorization	0x138f5ec (size 0x1e80)	Global AArch64 function symbol; address is in a memory-only PT_LOAD range.	High
-E25	libzstd-jni-1.5.7-6.so / JNI dynamic symbol	nativeAuthorize	0x1391574 (size 0x2058)	Global AArch64 function symbol; address is in a memory-only PT_LOAD range.	High
-E26	libzstd-jni-1.5.7-6.so / JNI dynamic symbol	nativeAuthorizationValid	0x1394220 (size 0x5bc)	Global AArch64 function symbol; address is in a memory-only PT_LOAD range.	High
-E27	libzstd-jni-1.5.7-6.so / JNI dynamic symbol	nativeSuspendExpiredAuthorization	0x13950a0 (size 0xa44)	Global AArch64 function symbol; address is in a memory-only PT_LOAD range.	High
-E28	libzstd-jni-1.5.7-6.so / JNI dynamic symbol	nativeRevokeAuthorization	0x1395ae4 (size 0x8c)	Global AArch64 function symbol; address is in a memory-only PT_LOAD range.	High
-E29	libzstd-jni-1.5.7-6.so / JNI dynamic symbol	JNI_OnLoad	0x1395f74 (size 0x10c)	Global AArch64 function symbol; address is in a memory-only PT_LOAD range.	High
+E23	classes4.dex / KawaiiNativeUi	d(String,String)	0x2b9ff4	Contains UI action strings keysystem and refreshLicense.	Medium
+E24	libzstd-jni-1.5.7-6.so / JNI dynamic symbol	nativeBeginAuthorization	0x138f5ec (size 0x1e80)	Global AArch64 function symbol; address is in memory-only PT_LOAD[1].	High
+E25	libzstd-jni-1.5.7-6.so / JNI dynamic symbol	nativeAuthorize	0x1391574 (size 0x2058)	Global AArch64 function symbol; address is in memory-only PT_LOAD[1].	High
+E26	libzstd-jni-1.5.7-6.so / JNI dynamic symbol	nativeAuthorizationValid	0x1394220 (size 0x5bc)	Global AArch64 function symbol; address is in memory-only PT_LOAD[1].	High
+E27	libzstd-jni-1.5.7-6.so / JNI dynamic symbol	nativeSuspendExpiredAuthorization	0x13950a0 (size 0xa44)	Global AArch64 function symbol; address is in memory-only PT_LOAD[1].	High
+E28	libzstd-jni-1.5.7-6.so / JNI dynamic symbol	nativeRevokeAuthorization	0x1395ae4 (size 0x8c)	Global AArch64 function symbol; address is in memory-only PT_LOAD[1].	High
+E29	libzstd-jni-1.5.7-6.so / JNI dynamic symbol	JNI_OnLoad	0x1395f74 (size 0x10c)	Global AArch64 function symbol; address is in memory-only PT_LOAD[1].	High
+E30	classes4.dex / KawaiiLuaRuntimeBridge	e(String)	0x2b5e2c	Character transform uses XOR constant 46384 (0xB530), recovering obfuscated Java strings.	High
+E31	classes4.dex / KawaiiLuaRuntimeBridge	p()	0x2b7830	Decodes zstd-jni-1.5.7-6, calls System.loadLibrary(String), then nativeBootstrap(Context).	High
+E32	classes4.dex / KawaiiLuaRuntimeBridge	p()	string index 22152	Encoded native library name decodes to zstd-jni-1.5.7-6 with XOR 0xB530.	High
+E33	libzstd-jni-1.5.7-6.so / PT_LOAD[1]	PT_LOAD mapping	0x0–0x24e26e0	47 Kawaii UI JNI exports plus JNI_OnLoad use addresses in the memory-only executable range; no function bytes are stored at these virtual addresses in the on-disk ELF.	High
+E34	libzstd-jni-1.5.7-6.so / DT_INIT	DT_INIT	0x71d2f84	File-backed initializer; first instruction branches to 0x71a28cc; instruction at 0x71a28dc branches to 0x76726e8.	High
+E35	libzstd-jni-1.5.7-6.so / DT_INIT_ARRAY	DT_INIT_ARRAY / DT_FINI_ARRAY	0x2595088 / 0x2595078	Both array addresses fall in a memory-only PT_LOAD segment; on-disk array contents are unavailable.	High
+E36	libzstd-jni-1.5.7-6.so / dynamic imports	mmap/mprotect/munmap/dlopen/dlsym/AAssetManager_open/read/close	ELF dynamic symbol table	Memory-management, dynamic-loader and Android asset APIs are imported; import presence alone does not establish call-site use.	High
+E37	original ZIP vs embedded APK	libzstd-jni-1.5.7-6.so	SHA-256 comparison	Outer ZIP library and embedded APK library are byte-identical (63,323,176 bytes; SHA-256 a5c5299c271c0a7bffa2d5b77496b2b4c3ea1936e7179d6abb11f1f9927d3cac).	High
