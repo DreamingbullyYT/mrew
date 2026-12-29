@@ -16,6 +16,11 @@ KEY_RE = re.compile(
     r"paid plan|refreshlicense|licenseremaining|isKeySystem|noKeySystem|verify",
     re.IGNORECASE,
 )
+EXEC_RE = re.compile(
+    r"/api/(?:client|farmer)/(?:execution|usage)|execution|protocol|"
+    r"instanceId|hwid|nonce|accountType|farmer",
+    re.IGNORECASE,
+)
 NAMESPACE = "Lsu/paramore/kawaiilua/ui/"
 
 
@@ -171,8 +176,16 @@ def read_dex(data, label):
                     continue
                 consts, calls, field_refs = scan_code(code_off)
                 hits = list(dict.fromkeys(s for s in consts if KEY_RE.search(s)))
-                # Keep the coordinator, visible key/license strings, and methods
-                # that cross the coordinator/JNI bridge boundary.
+                execution_hits = list(dict.fromkeys(s for s in consts if EXEC_RE.search(s)))
+                # Include the execution endpoint helper and every in-package
+                # caller that references it. This was missing from the first pass.
+                f2_calls = any(
+                    call_owner.endswith("/f2;")
+                    for call_owner, call_name, _, _ in calls
+                )
+                is_execution_helper = class_name.endswith("/f2;")
+                # Keep the coordinator, key/license strings, native bridge,
+                # execution helper, and methods crossing those boundaries.
                 bridge_calls = any(
                     call_owner.endswith("/q2;")
                     or call_owner.endswith("/r2;")
@@ -181,20 +194,29 @@ def read_dex(data, label):
                 )
                 is_bridge = class_name.endswith("/KawaiiLuaRuntimeBridge;")
                 is_paid_link_class = class_name.endswith("/r2;")
-                if hits or class_name.endswith("/q2;") or bridge_calls or is_bridge or is_paid_link_class:
+                if (
+                    hits or execution_hits or class_name.endswith("/q2;")
+                    or bridge_calls or is_bridge or is_paid_link_class
+                    or is_execution_helper or f2_calls
+                ):
                     owner, name, ret, params = methods[method_idx]
-                    matches.append((class_name, name, ret, params, code_off, hits, calls, field_refs))
+                    matches.append((
+                        class_name, name, ret, params, code_off,
+                        hits, execution_hits, calls, field_refs
+                    ))
                     matched_classes.add(class_name)
 
     for class_name in sorted(matched_classes):
         print(f"\n### CLASS {class_name}")
-        for owner, name, ret, params, code_off, hits, calls, field_refs in matches:
+        for owner, name, ret, params, code_off, hits, execution_hits, calls, field_refs in matches:
             if owner != class_name:
                 continue
             args = ", ".join(params)
             print(f"\nMETHOD {name}({args}) -> {ret}  code_off=0x{code_off:x}")
             for value in hits:
-                print("  STRING:", repr(value[:300]))
+                print("  KEY/LICENSE STRING:", repr(value[:300]))
+            for value in execution_hits:
+                print("  EXECUTION/PROTOCOL STRING:", repr(value[:300]))
             for call_owner, call_name, call_ret, call_args in calls:
                 print(f"  CALL: {call_owner}->{call_name}({', '.join(call_args)}) -> {call_ret}")
             for field_owner, field_type, field_name in field_refs:
