@@ -37,3 +37,18 @@ E35	libzstd-jni-1.5.7-6.so / DT_INIT_ARRAY	DT_INIT_ARRAY / DT_FINI_ARRAY	0x25950
 E36	libzstd-jni-1.5.7-6.so / dynamic imports	mmap/mprotect/munmap/dlopen/dlsym/AAssetManager_open/read/close	ELF dynamic symbol table	Memory-management, dynamic-loader and Android asset APIs are imported; import presence alone does not establish call-site use.	High
 E37	original ZIP vs embedded APK	libzstd-jni-1.5.7-6.so	SHA-256 comparison	Outer ZIP library and embedded APK library are byte-identical (63,323,176 bytes; SHA-256 a5c5299c271c0a7bffa2d5b77496b2b4c3ea1936e7179d6abb11f1f9927d3cac).	High
 E38	libzstd-jni-1.5.7-6.so / DT_INIT target	early instruction block	0x76726e8	File-backed branch target begins with MOVZ/MOVK constant setup and ORN/shift/UBFX operations; purpose remains unidentified.	High
+E39	classes4.dex / q2	a(String)	0x301440	Validates account credential shape against kawaii_[a-f0-9]{64}.	High
+E40	classes4.dex / q2	a(Context)	0x301680	Performs separate GET-style request to /api/account/subscription and parses status response.	High
+E41	classes4.dex / q2	b(Context,String)	0x302d00	Builds the primary authorization POST using a mode selector and the native bridge challenge.	High
+E42	classes4.dex / q2	b(Context,String,String)	0x303158	Stores encrypted credential under preferences kawaii.key.session / credential.v1 using AES/GCM/NoPadding.	High
+E43	classes4.dex / q2	f(Context)	0x303af0	Uses SharedPreferences to test for stored account credential state.	High
+E44	classes4.dex / q2	q(Context)	0x3040c8	Decrypts saved account credential using Android Keystore key material.	High
+E45	classes4.dex / q2	h(Context)	0x303be4	Reads Settings.Secure ANDROID_ID and hashes a derived device identifier with SHA-256.	High
+E46	classes4.dex / q2	c(String)	0x30348c	Reversibly decodes q2's obfuscated literals; recovered endpoint and protocol strings recorded with secret-like constants omitted.	High
+E47	classes4.dex / f2	a(boolean) / b(boolean)	DEX helper methods	Select client vs Farmer auth/execution endpoint families based on a boolean mode input.	High
+E48	classes4.dex / f2	a(boolean,String,String,String)	DEX helper method	Builds request metadata with nonce, digest, and instanceId fields.	High
+E49	classes4.dex / f2	a(boolean,String,String,String,JSONObject)	DEX helper method	Adds protocol, hwid, nonce, instanceId, and usage fields to the request JSON.	High
+E50	classes4.dex / f2	a(boolean,JSONObject,String)	DEX helper method	Inspects protocol, farmer, accountType, and instanceId fields in a response.	High
+E51	classes4.dex / q2	a(Context,String,String,String,JSONObject,long)	0x301b5c	Reads lease, serverTime, leaseExpiresAt, subscriptionUntil, refreshAt, and session response fields before native authorization.	High
+E52	classes4.dex / q2	HTTP request builders	various	Uses /api/client/usage as a separate usage-reporting endpoint; not the primary authorization endpoint.	High
+E53	classes4.dex / KawaiiLuaRuntimeBridge	j()	DEX method	Returns static flag N passed as the f2 client/Farmer selector; N is also set during unload lifecycle, so meaning remains unresolved.	High
