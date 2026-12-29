@@ -136,3 +136,19 @@ Run the focused schema and UI-label inspector:
     python tools/inspect_kawaii_trials.py /path/to/original-kawaii.zip
 
 The tool uses only the Python standard library. It decodes only the trial/account schema names and trial UI strings. It does not report account credentials, device values, signatures/seals, or run the APK.
+
+
+## 7. Exact separation between free time and paid/keysystem time
+
+The 2.1.2 DEX parser defines a top-level account response with separate licenseOverview and freeTrial objects.
+
+- licenseOverview includes serverTime, paidRemainingSeconds, paidPauseReason, paidSource, keysystem, hours and renewalSeconds.
+- freeTrial contains global/personal allowance counters and the personal trial status/window values.
+- The trial UI state has separate fields showKeysystem, keysystemNote, keysystemStatus, keysystemProblem and keysystemUrl.
+- The decoded keysystemUrl is https://lua.paramore.su/account/keysystem.
+
+This supports the product distinction: the free/keyless allowance is represented separately from paid/keysystem time. The visible page offers refresh and the keysystem route; it does not offer a local entitlement override.
+
+The inspector reproduces these field names with:
+
+    python tools/inspect_kawaii_trials.py /path/to/original-kawaii.zip
