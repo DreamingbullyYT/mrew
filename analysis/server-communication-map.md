@@ -29,10 +29,10 @@ The base URL assembled by the Java coordinator is `https://lua.paramore.su`.
 |---|---|---|---|
 | `/api/account/subscription` | GET-style | Refreshes account status, including separate `freeTrial` and `licenseOverview` models | Account/access-state dependency |
 | `/api/client/auth` | POST | Starts the client authorization exchange and obtains lease/session/time fields | Authorization gate |
-| `/api/client/execution` | Request helper exposed by `f2` | Client execution-related protocol | Runtime-related; exact request/response semantics need more evidence |
+| `/api/client/execution` | Request helper exposed by `f2` | Separate client execution-related protocol | Exact call sites, method, response schema, and runtime effect remain unknown; see [execution-endpoint-analysis.md](execution-endpoint-analysis.md) |
 | `/api/client/usage` | POST | Sends a separate usage payload | Reporting/telemetry candidate; whether optional is unknown |
 | `/api/farmer/auth` | POST | Separate Farmer authorization/product route | Not a generic keyless route |
-| `/api/farmer/execution` | Request helper exposed by `f2` | Farmer execution-related protocol | Separate product/runtime route |
+| `/api/farmer/execution` | Request helper exposed by `f2` | Separate Farmer execution-related protocol | Exact request/response semantics remain unknown |
 
 The APK also contains the decoded web destination `https://lua.paramore.su/account/keysystem`, shown through an **Open keysystem** UI action. This is a browser destination, not evidence that the APK has a standalone `/api/keysystem` endpoint.
 
