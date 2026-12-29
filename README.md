@@ -20,6 +20,27 @@ The user-supplied ZIP contains the APK at `com.roblox.client-4C8Qw8zdFasxckG7dyD
 - ZIP size: 292,824,372 bytes
 - ZIP SHA-256: `5a246e38f2ee5e89a97091d22263fdcd956d78600aec0303600eef2523fbf298`
 
+## Current key-flow findings
+
+**Status:** the Java/DEX authorization path is mapped; native function bodies and the exact remote protocol remain unresolved. No APK modifications have been made.
+
+- The key-entry dialog passes its input into the obfuscated authorization coordinator `su.paramore.kawaiilua.ui.q2`.
+- The coordinator performs a remote HTTP exchange and uses native authorization bridge methods.
+- Runtime state checks both native authorization validity and local persisted state.
+- Persisted authorization data is encrypted with AES-GCM using Android Keystore material.
+- The APK advertises a paid plan that can skip the keysystem; the entitlement implementation still needs tracing.
+
+Detailed report: [analysis/key-flow-investigation.md](analysis/key-flow-investigation.md)  
+Method/evidence index: [analysis/key-flow-evidence.tsv](analysis/key-flow-evidence.tsv)
+
+Reproduce the focused DEX scan:
+
+```bash
+python tools/scan_kawaii_keyflow.py /path/to/kawaii-base.apk
+```
+
+The scanner is a navigation aid, not a decompiler. See the report for limitations and unresolved work.
+
 ## Scope
 
 1. Identify the key prompt and the user-visible states around it.
