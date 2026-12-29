@@ -1,153 +1,167 @@
-# Kawaii key / authorization flow — static DEX investigation
+# Kawaii key / authorization flow — static DEX and ELF investigation
 
-**Status:** Java/DEX call path mapped; native authorization implementation and remote protocol details still unresolved.  
+**Status:** Java/DEX authorization path mapped; JNI symbols located in the native library; native machine-code bodies and remote protocol details remain unresolved.  
 **Date:** 2026-12-29  
-**Target:** user-supplied Kawaii Android APK, package \`com.roblox.client\`, app label \`Kawaii <3\`, Roblox client \`2.750.2046\`, versionCode \`25104\`.  
-**APK SHA-256:** \`1169ba4901df00a56bd32f6efd016fa5a8d301393596569da756f05cd4e73ad1\`.
+**Target:** user-supplied Kawaii Android APK, package com.roblox.client, app label Kawaii <3, Roblox client 2.750.2046, versionCode 25104.  
+**APK SHA-256:** 1169ba4901df00a56bd32f6efd016fa5a8d301393596569da756f05cd4e73ad1.
 
-This document is intentionally limited to the key/license requirement. It records static evidence from the DEX files; it is not a full decompilation and does not claim runtime confirmation.
+This is a focused, static investigation of the key/license requirement. No APK modifications have been made, and the APK has not been run under instrumentation.
 
 ## 1. Main finding
 
-The key system is implemented as a coordinated Java/Kotlin + native authorization flow. It has at least four distinct pieces:
+The app-wide key system is a Java/Kotlin + native authorization flow:
 
-1. A key-entry dialog that passes user input into an obfuscated coordinator.
-2. A remote HTTP authorization exchange whose URL and JSON field names are obfuscated in the DEX.
-3. Native authorization entry points exposed by \`KawaiiLuaRuntimeBridge\`.
-4. Local persistence of authorization-related state, including encrypted data protected by Android Keystore.
+1. A key-entry dialog passes the entered value into an obfuscated coordinator.
+2. The coordinator makes a remote HTTP authorization request.
+3. The coordinator passes challenge/response material through JNI methods in KawaiiLuaRuntimeBridge.
+4. Runtime checks native authorization state as well as local persisted state.
+5. The local authorization-related storage path uses Android Keystore and AES-GCM.
 
-The runtime is not gated by only a visible dialog. The DEX caller map shows the script-execution callback checking authorization state before proceeding.
+The visible dialog is therefore only one part of the gate.
 
 ## 2. User-visible entry points
 
 ### Key-entry dialog
 
-The dialog implementation is \`su.paramore.kawaiilua.ui.p2$a0\`.
+The dialog implementation is su.paramore.kawaiilua.ui.p2$a0.
 
-- Method: \`a(String, Activity, TextView, boolean, LinearLayout, ScrollView, TextView)\`
-- DEX code offset: \`0x3000d0\`
-- The method obtains the application context and calls the authorization coordinator:
-  - \`q2.i(Context)\`
-  - \`q2.a(Context, String)\` with the dialog's supplied string
-  - \`q2.e(Context)\` to refresh/check state after the operation
+- Method: a(String, Activity, TextView, boolean, LinearLayout, ScrollView, TextView)
+- DEX code-item offset: 0x3000d0
+- It calls q2.i(Context), q2.a(Context, String) with the dialog value, and q2.e(Context).
 
-This is the strongest direct evidence that the entered value is routed into the authorization subsystem.
-
-The dialog controller \`p2\` has:
-
-- Method: \`a(Activity, String, Runnable)\`
-- DEX code offset: \`0x3004f4\`
-- It checks coordinator state through \`q2.c(Context)\` and \`q2.e(Context)\` as part of deciding whether to show/continue the dialog.
+The dialog controller p2 also has a(Activity, String, Runnable) at DEX offset 0x3004f4. It checks q2.c(Context) and q2.e(Context) before deciding whether to show or continue the dialog.
 
 ### License page
 
-The UI class \`t2\` contains the exact strings:
+The UI class t2 contains the exact strings “License & free time”, “Open keysystem”, and “Free trials”. The constructor with these strings is at DEX offset 0x30ddc4.
 
-- \`License & free time\`
-- \`Open keysystem\`
-
-The constructor containing those strings is at DEX code offset \`0x30ddc4\`.
-
-Class \`t3\` also contains \`License & free time\` and \`licenseRemaining\` strings. This is consistent with a license/status page rather than the generic script-key metadata parser.
+Class t3 contains “License & free time” and “licenseRemaining”. Its method a(Context) at DEX offset 0x30f628 reads SharedPreferences and formats license/key-related status data.
 
 ### Similar-looking features that are not the same gate
 
-- Class \`t4\` contains a generic \`Save key\` dialog. Its presence alone does not connect it to Kawaii authorization, so it is not treated as the key-entry dialog.
-- The \`k4\` script catalog parser contains \`keySystem\` / \`noKeySystem\` metadata associated with \`rscripts.net\`. That appears to describe per-script loader/key requirements, not the app-wide Kawaii license gate.
-- \`KawaiiNativeUi.d(String, String)\` contains action strings \`keysystem\` and \`refreshLicense\`, indicating native UI actions for opening/refreshing license state. The complete event route has not yet been mapped.
+- Class t4 contains a generic “Save key” dialog. No direct connection to Kawaii app-wide authorization was established.
+- The k4 script catalog parser contains keySystem/noKeySystem metadata associated with rscripts.net. This appears to describe per-script loader requirements, not the app-wide Kawaii license gate.
+- KawaiiNativeUi.d(String, String) contains the action strings “keysystem” and “refreshLicense”. It dispatches native UI actions, but those strings alone do not describe the complete authorization algorithm.
 
 ## 3. Coordinator and authorization handshake
 
-The central coordinator is the obfuscated class:
-
-\`su.paramore.kawaiilua.ui.q2\`
-
-Its package-local name is obfuscated, but its callers and method references make its role clear.
+The central coordinator is the obfuscated class su.paramore.kawaiilua.ui.q2.
 
 | Coordinator method | DEX offset | Observed responsibility |
 |---|---:|---|
-| \`a(Context, String)\` | \`0x301a4c\` | Normalizes the entered string, then dispatches authorization work and state updates. |
-| \`b(Context, String)\` | \`0x302d00\` | Builds a JSON request, performs an HTTP POST, reads the response, and dispatches response handling. It also calls the bridge overload that corresponds to native authorization setup. |
-| \`a(Context, String, String, String, JSONObject, long)\` | \`0x301b5c\` | Parses response fields, Base64-decodes data, reads time values, performs digest/format checks, and calls the native authorize bridge. |
-| \`d(Context)\` | \`0x30378c\` | Checks native authorization validity through the bridge. |
-| \`e(Context)\` | \`0x303964\` | Combines native-validity and local-persistence checks when evaluating authorization state. |
-| \`f(Context)\` | \`0x303af0\` | Checks whether the relevant value exists in SharedPreferences. |
-| \`q(Context)\` | \`0x3040c8\` | Reads and decrypts persisted data using AES-GCM and Android Keystore. |
-| \`h(Context)\` | \`0x303be4\` | Reads a value through \`Settings.Secure\`, hashes it with a message digest, and returns the derived value. |
-| \`e()\` | \`0x3037ec\` | Constructs and validates the authorization service URL from obfuscated string constants. |
+| a(Context, String) | 0x301a4c | Normalizes the entered value and dispatches authorization work/state updates. |
+| b(Context, String) | 0x302d00 | Obtains native authorization setup material, builds a JSON request, performs HTTP communication, and routes the response. |
+| a(Context, String, String, String, JSONObject, long) | 0x301b5c | Parses response fields, Base64-decodes data, reads time values, performs digest/format checks, then calls the native authorize wrapper. |
+| d(Context) | 0x30378c | Queries native authorization validity through the bridge. |
+| e(Context) | 0x303964 | Combines native-validity and local-persistence checks. |
+| f(Context) | 0x303af0 | Checks for a stored authorization-related entry in SharedPreferences. |
+| q(Context) | 0x3040c8 | Reads/decrypts persisted data with AES-GCM and Android Keystore material. |
+| h(Context) | 0x303be4 | Reads a Settings.Secure value and hashes it. The exact setting name is obfuscated. |
+| e() | 0x3037ec | Builds/validates the authorization service URL from obfuscated string constants. |
 
-The URL builder checks the parsed URL's host, scheme, user-info, path, query, and fragment. The actual endpoint strings are encrypted/obfuscated, so this report does not name a host or path.
+The URL builder checks URL components. The actual endpoint and JSON field names remain obfuscated; no host or path is asserted here.
 
-The POST method writes a JSON body, reads the HTTP response, parses JSON, and invokes the response handler. The response handler uses obfuscated JSON keys and a Base64-decoded value. The exact wire schema and cryptographic meaning of each field are not yet established.
+## 4. Java wrappers to JNI
 
-## 4. Native authorization boundary
+The bridge wrapper methods are now mapped to their declared native calls:
 
-The DEX declares these JNI methods on \`KawaiiLuaRuntimeBridge\`:
+| Java wrapper in KawaiiLuaRuntimeBridge | DEX offset | Native call |
+|---|---:|---|
+| a(Context, String) | 0x2b55bc | nativeBeginAuthorization(Context, String) |
+| a(byte[], byte[]) | 0x2b5510 | nativeAuthorize(byte[], byte[]) |
+| d() | 0x2b5dec | nativeAuthorizationValid() |
+| e() | 0x2b5ea4 | nativeRevokeAuthorization() |
+| f() | 0x2b5fe4 | nativeSuspendExpiredAuthorization() |
 
-| Native method | Signature | Meaning established by the declaration/name |
-|---|---|---|
-| \`nativeBeginAuthorization\` | \`(Context, String) -> String[]\` | Native authorization setup/challenge step. |
-| \`nativeAuthorize\` | \`(byte[], byte[]) -> boolean\` | Native authorization acceptance/validation step. |
-| \`nativeAuthorizationValid\` | \`() -> boolean\` | Native authorization-state query. |
-| \`nativeRevokeAuthorization\` | \`() -> void\` | Revokes native authorization state. |
-| \`nativeSuspendExpiredAuthorization\` | \`() -> boolean\` | Handles expired authorization state. |
+The coordinator calls these wrapper methods along the key-entry, server-response, and authorization-state paths.
 
-The DEX caller map links the coordinator's input/response/validity methods to bridge wrappers for these native entry points. The runtime execution callback \`KawaiiLuaRuntimeBridge.onExecute(String, String)\` references the coordinator's native-validity, local-state, and combined-state checks.
+## 5. Native ELF symbol findings
 
-**Important:** these are declarations and call references. The APK's native library is stripped; the actual machine-code implementation has not yet been mapped to function bodies. We therefore do not claim to know the native validation algorithm.
+The APK contains the relevant JNI functions in:
 
-## 5. Local state and device binding
+- Library: lib/arm64-v8a/libzstd-jni-1.5.7-6.so
+- SONAME: libzstd-jni-1.5.7-6.so
+- Architecture: AArch64 / ELF64
+- Size: 63,323,176 bytes
+- SHA-256: a5c5299c271c0a7bffa2d5b77496b2b4c3ea1936e7179d6abb11f1f9927d3cac
+- Dynamic symbol count recovered from GNU hash: 754
 
-The app does not simply keep a plaintext key in preferences.
+The ELF dynamic symbol table contains global function symbols for all five authorization JNI methods and JNI_OnLoad. Their ELF virtual addresses and symbol sizes are recorded in analysis/native-authorization-symbols.tsv.
 
-Static references show:
+### Important limitation: function bodies are not file-backed
 
-- SharedPreferences are used to check for a stored authorization-related entry.
-- A separate read path obtains an encrypted stored value.
-- The decrypt path uses \`Cipher\`, \`GCMParameterSpec\`, AAD, and \`doFinal\`.
-- A key is obtained/generated through Android's \`KeyStore\` and \`KeyGenParameterSpec\` APIs.
-- A \`Settings.Secure\` value is read and hashed. The exact setting name remains obfuscated, so it is not labelled as a specific Android identifier here.
+All six symbol addresses fall inside a PT_LOAD memory region with:
 
-This indicates local state is both persisted and protected, with at least one device-derived input. It does not prove that the local preference alone grants access.
+- Virtual range: 0x0–0x24e26e0
+- File size: 0x388
+- Memory size: 0x24e26e0
+- Flags: read + execute
 
-## 6. Additional supported-feature clue
+The addresses are within the segment's memory range but beyond its file-backed portion. Therefore, the symbol table proves that the JNI entry points exist and gives their runtime ELF addresses and reported sizes, but the function bytes are not directly present at those addresses in the on-disk ELF image.
 
-\`NativeWorkspace.I()\` contains the user-facing string:
+This is why ordinary static disassembly at those symbol addresses does not work. The native payload appears to rely on runtime-populated memory; the precise unpacking/loading mechanism has not been established. We do not claim to know the native validation algorithm.
 
-> Upgrade to a paid plan for as low as {0} to skip the keysystem!
+## 6. Paid-plan “skip keysystem” path — correction
 
-This is evidence that the app advertises a paid-plan route that skips the key system. It is not yet proof of how the entitlement is checked or whether it disables the same native authorization state. We should inspect this route before proposing any binary change; it may be the intended vendor-supported path.
+The APK contains a user-facing upgrade offer, but the traced Java implementation does not establish a local paid-entitlement bypass.
 
-## 7. What this rules out
+- NativeWorkspace.I() at DEX offset 0x2be18c builds a JSON object containing the “upgrade” action and the text “Upgrade to a paid plan for as low as {0} to skip the keysystem!”.
+- NativeWorkspace.J() at DEX offset 0x2be210 calls r2.b(Context). If that call fails, it displays: “Open lua.paramore.su/buy in a browser to upgrade.”
+- r2.b(Context) at DEX offset 0x307458 decodes a string and delegates to r2.a(Context, String, boolean).
+- r2.a(Context, String, boolean) at DEX offset 0x307214 parses a URI, constructs an Android Intent, and calls startActivity.
+
+This is evidence of an external upgrade/purchase launch path. It is not evidence that the APK locally checks a paid-plan entitlement, disables native authorization, or contains a supported keyless switch. The actual purchase entitlement may be handled externally or server-side; that has not been verified.
+
+The purchase-protection messages in KawaiiLuaRuntimeBridge are a separate feature and are not treated as proof of the Kawaii paid license path.
+
+See analysis/paid-plan-path.md for the focused evidence note.
+
+## 7. Local state and device binding
+
+Static DEX references show:
+
+- SharedPreferences are used to check for stored authorization-related state.
+- A separate path reads and decrypts persisted data.
+- The decrypt path uses Cipher, GCMParameterSpec, AAD, and doFinal.
+- Key material is obtained/generated through Android KeyStore and KeyGenParameterSpec APIs.
+- A Settings.Secure value is read and hashed; the exact setting name is obfuscated.
+
+This indicates protected local state and a device-derived input. It does not prove that the local preference alone grants access.
+
+## 8. What this rules out
 
 A cosmetic change to hide the dialog is not enough.
 
-A Java-only change that makes one coordinator check return true is also not a demonstrated solution: the execution path references native validity and local state, and the native runtime can retain an independent authorization state. A reliable no-key implementation must follow the actual Kawaii-supported entitlement/build route or be designed with the vendor's intended authorization contract.
+A Java-only change that makes one coordinator check return true is not a demonstrated solution: the execution path checks native authorization and local state, and the native runtime can retain authorization state independently.
 
-No APK patch has been made in this investigation.
+The only candidate vendor-facing no-key route currently visible is the advertised paid upgrade flow, but this APK only shows its upgrade CTA and external purchase launch. Until the vendor confirms how the entitlement is granted and how it relates to native authorization, we cannot call that a verified keyless mode.
 
-## 8. Next investigation steps
+No APK patch has been made.
 
-1. Map the wrapper method bodies in \`KawaiiLuaRuntimeBridge\` to confirm exactly how each Java wrapper invokes the JNI declarations.
-2. Identify the native library containing the JNI implementation and map the native method entry points to ARM64 code. The library is stripped, so this will require ELF-aware analysis rather than plain string searches.
-3. Decode the q2 URL and request/response field constants to identify the service contract. Do not assume a hostname or endpoint from unrelated \`rscripts.net\` script-catalog strings.
-4. Trace the paid-plan “skip keysystem” feature back to its entitlement check and determine whether it is the official keyless route.
-5. Only after the owner confirms the intended no-key behavior, identify the smallest supported change and test it on a separate copy of the APK.
+## 9. Next investigation steps
 
-## 9. Reproduction
+1. Ask the Kawaii team for the intended no-key build/configuration or a test entitlement for the authorized investigation.
+2. Obtain a runtime trace or vendor-provided symbol/debug build so the memory-only native functions can be examined safely and accurately.
+3. Map the exact remote endpoint and response schema from approved traffic logs or vendor documentation. The present DEX constants are obfuscated.
+4. Determine whether the paid-plan entitlement is represented in the authorization service response or in a separate account/purchase service.
+5. Only then identify the smallest supported change and test it on a separate APK copy.
 
-Run the focused standard-library DEX scanner:
+## 10. Reproduction
 
-\`\`\`bash
-python tools/scan_kawaii_keyflow.py /path/to/kawaii-base.apk
-\`\`\`
+Run the focused DEX navigation tool:
 
-The scanner lists key/license-related methods in Kawaii's UI package, call references, code offsets, and declared method names. It is a navigation aid, not a decompiler. It does not install or execute the APK.
+    python tools/scan_kawaii_keyflow.py /path/to/kawaii-base.apk
 
-## 10. Evidence limitations
+Run the native symbol inventory against the original ZIP, APK, or extracted ELF:
 
-- Static DEX analysis only; the APK has not been run under instrumentation in this investigation.
+    python tools/inspect_kawaii_native_symbols.py /path/to/original-kawaii.zip
+
+Both tools use only the Python standard library and do not install or execute the APK.
+
+## 11. Evidence limitations
+
+- Static DEX and ELF analysis only; no runtime instrumentation was performed.
 - The exact authorization service URL and JSON field names remain obfuscated.
-- Native function bodies and the full JNI call graph remain unconfirmed.
-- The paid-plan skip string identifies a feature claim, not a verified implementation path.
-- Method offsets are DEX code-item offsets for this exact APK build and should not be reused against another version.
+- The native symbol names, ELF addresses, and symbol sizes are confirmed; native function bodies remain unresolved because the relevant addresses are not file-backed in this ELF.
+- The paid-plan text identifies an upgrade offer, not a verified entitlement check or local bypass.
+- Method offsets and symbol addresses apply only to this exact APK/library build.
