@@ -64,3 +64,4 @@ E62	classes4.dex / u2	<init>(JSONObject,long)	0x31141c	Personal trial fields inc
 E63	classes4.dex / u2	<init>(JSONObject,long)	0x31141c	Global and personal time fields include globalTrialEndsAt, globalTrialRemainingSeconds, personalSavedThisMonthSeconds, personalSavedTotalSeconds, globalSavedSeconds and totalSavedSeconds.	High
 E64	classes4.dex / t2$b0	a(Context,u2,long)	0x30d95c	Formats trial renewal/completion/free-hours messages from current u2 timing state.	High
 E65	classes4.dex / t2$b0	a()	0x30dad4	Builds a display object with title/source/subtitle/remaining and keysystem/refresh state fields; this is UI state, not an entitlement grant.	High
+E66	tools/inspect_kawaii_trials.py	reproducibility check	tool output	Standard-library inspector reproduces the u2 trial/account field names, t2$b0 trial UI keys/messages, and t2 Free trials page labels.	High
