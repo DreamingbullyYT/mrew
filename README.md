@@ -1,10 +1,16 @@
-# MREW — Mod Reverse Engineering Workspace
+# MREW — Kawaii keyless investigation
 
-Workspace for static and dynamic investigation of the Kawaii-modified Roblox Android client supplied in the conversation.
+## Sole project objective
+
+Make the Kawaii Android client usable without requiring a key.
+
+This is **not** a project to recreate the executor, replace its UI, or reverse-engineer every feature. All investigation should stay focused on the key requirement and the minimum code/configuration involved.
+
+Any modification that removes a third-party access, licensing, or monetization gate must be authorized by the software's owner. Without that authorization, this workspace is limited to documenting the observed key flow and investigating legitimate keyless builds or supported configuration.
 
 ## Current target
 
-The ZIP **does contain the target APK** at `com.roblox.client-4C8Qw8zdFasxckG7dyDPog==/base.apk`.
+The user-supplied ZIP contains the APK at `com.roblox.client-4C8Qw8zdFasxckG7dyDPog==/base.apk`.
 
 - Package: `com.roblox.client`
 - App label: `Kawaii <3`
@@ -14,11 +20,18 @@ The ZIP **does contain the target APK** at `com.roblox.client-4C8Qw8zdFasxckG7dy
 - ZIP size: 292,824,372 bytes
 - ZIP SHA-256: `5a246e38f2ee5e89a97091d22263fdcd956d78600aec0303600eef2523fbf298`
 
-The APK includes Kawaii-specific DEX classes, a bundled public Luau API reference (420 functions / 269 aliases), Kawaii UI assets, and strings identifying runtime, workspace, AutoExec, and MCP components.
+## Scope
 
-## First findings
+1. Identify the key prompt and the user-visible states around it.
+2. Establish, at a high level, whether key status depends on local state, a remote service, or both.
+3. Record the relevant app components and evidence without broad, unrelated executor analysis.
+4. Only make a keyless modification when the owner has authorized it or the project provides a supported configuration/build for that purpose.
 
-See [analysis/initial-findings.md](analysis/initial-findings.md) for the evidence inventory, hashes, API surface, UI asset provenance, native-library notes, limitations, and next analysis steps.
+The initial package inventory is in [analysis/initial-findings.md](analysis/initial-findings.md). It contains wider static-triage observations; those are background evidence, not the current project scope.
+
+## Binary handling
+
+The original ZIP and APK are not committed. The ZIP is about 293 MB and the APK is about 210 MB, exceeding GitHub's 100 MB regular Git file limit. Keep proprietary binaries out of Git history.
 
 ## Reproduce the intake scan
 
@@ -26,17 +39,4 @@ See [analysis/initial-findings.md](analysis/initial-findings.md) for the evidenc
 python tools/inspect_kawaii_zip.py /path/to/com.roblox.client-4C8Qw8zdFasxckG7dyDPog==.zip
 ```
 
-The script uses only the Python standard library. It does not install or execute the APK.
-
-## Binary handling
-
-The original ZIP and APK have **not** been committed. The ZIP is about 293 MB and the APK is about 210 MB; the main native library alone is about 112 MB. These exceed GitHub's 100 MB regular Git file limit. The repository stores reproducible notes and analysis tooling, not a redistributed copy of the proprietary client binaries.
-
-## Next
-
-1. Decompile the DEX files and map the Kawaii bootstrap/runtime bridge.
-2. Locate native JNI implementation points and trace the Luau API registrations.
-3. Compare the ARM64 library against the matching official Roblox build.
-4. Trace script storage, AutoExec, MCP, and overlay lifecycle.
-
-Only analyze software and behavior the project owner is authorized to inspect. Do not treat static strings as proof of runtime behavior.
+The scanner uses Python's standard library and does not install or execute the APK.
