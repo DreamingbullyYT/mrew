@@ -1,0 +1,7 @@
+symbol	ELF virtual address	symbol size	binding/type	file-backed	PT_LOAD mapping
+Java_su_paramore_kawaiilua_ui_KawaiiLuaRuntimeBridge_nativeBeginAuthorization	0x138f5ec	0x1e80	GLOBAL/FUNC	false	VA 0x0–0x24e26e0; p_filesz=0x388; p_memsz=0x24e26e0; R-X
+Java_su_paramore_kawaiilua_ui_KawaiiLuaRuntimeBridge_nativeAuthorize	0x1391574	0x2058	GLOBAL/FUNC	false	VA 0x0–0x24e26e0; p_filesz=0x388; p_memsz=0x24e26e0; R-X
+Java_su_paramore_kawaiilua_ui_KawaiiLuaRuntimeBridge_nativeAuthorizationValid	0x1394220	0x5bc	GLOBAL/FUNC	false	VA 0x0–0x24e26e0; p_filesz=0x388; p_memsz=0x24e26e0; R-X
+Java_su_paramore_kawaiilua_ui_KawaiiLuaRuntimeBridge_nativeSuspendExpiredAuthorization	0x13950a0	0xa44	GLOBAL/FUNC	false	VA 0x0–0x24e26e0; p_filesz=0x388; p_memsz=0x24e26e0; R-X
+Java_su_paramore_kawaiilua_ui_KawaiiLuaRuntimeBridge_nativeRevokeAuthorization	0x1395ae4	0x8c	GLOBAL/FUNC	false	VA 0x0–0x24e26e0; p_filesz=0x388; p_memsz=0x24e26e0; R-X
+JNI_OnLoad	0x1395f74	0x10c	GLOBAL/FUNC	false	VA 0x0–0x24e26e0; p_filesz=0x388; p_memsz=0x24e26e0; R-X
