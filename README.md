@@ -29,7 +29,8 @@ The user-supplied ZIP contains the APK at `com.roblox.client-4C8Qw8zdFasxckG7dyD
 - Runtime state checks both native authorization validity and local persisted state.
 - Persisted authorization data is encrypted with AES-GCM using Android Keystore material.
 - The APK advertises a paid plan that can skip the keysystem, but the traced Java path only builds an upgrade prompt and opens an external purchase URL. No local entitlement bypass is established.
-- KawaiiLuaRuntimeBridge.p() decodes and loads zstd-jni-1.5.7-6, then calls nativeBootstrap(context).
+- KawaiiLuaRuntimeBridge.p() decodes and loads zstd-jni-1.5.7-6, then calls nativeBootstrap(context). The string decoder uses XOR 0xB530.
+- The DT_INIT entry point branches to file-backed obfuscated code at 0x71a28cc, which branches again to 0x76726e8. This code's purpose is not identified.
 - 47 Kawaii UI JNI exports plus JNI_OnLoad point into an executable memory-only PT_LOAD region; the on-disk library has no code bytes at those virtual addresses.
 - A file-backed DT_INIT initializer branches into the library's large obfuscated code region. The exact materialization routine remains unresolved.
 
