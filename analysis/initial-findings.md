@@ -1,6 +1,6 @@
 # Initial static analysis — Kawaii Android client
 
-**Status:** intake complete; Java/DEX key flow mapped and JNI authorization symbols located. Native function bodies and the remote protocol remain unresolved. See [analysis/key-flow-investigation.md](key-flow-investigation.md).  
+**Status:** intake complete; Java/DEX key flow mapped, Java native-load sequence recovered, and Kawaii JNI symbols found in memory-only ELF space. Native materialization and the remote protocol remain unresolved. See [analysis/key-flow-investigation.md](key-flow-investigation.md) and [analysis/native-bootstrap-loader.md](native-bootstrap-loader.md).  
 **Source:** user-supplied package ZIP. No APK was installed or executed.
 
 ## 1. Confirmed package identity
