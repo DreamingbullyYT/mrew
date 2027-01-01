@@ -124,5 +124,7 @@ The runtime markers identify prototype 2 as the immediate child of prototype 1 (
 
 The run 6 fake-environment trace gives one more concrete limit: it recorded `game:GetService("HttpService")`, then a `DescendantAdded` connection on that service which was immediately disconnected; it later did the same kind of probe on `RunService`. The 45-statement trace contains no executed `RequestAsync`, `GetAsync`, or `PostAsync` call. This means no HTTP request was observed on the path the harness reached, not that every possible payload branch is free of network activity.
 
+A second static cross-check of the decoded LPH string inventory (`lph-strings.tsv`, 168 entries) found `RunService`, `HttpService`, `GetChildren`, `RequestAsync`, `GetAsync`, `PostAsync`, and coroutine names such as `close`, `running`, and `status`, but no literal `Heartbeat`, `Stepped`, `RenderStepped`, `PostSimulation`, `PreSimulation`, `task.wait`, `Bomb`, or `Bombs`. This makes a bomb-count-dependent high-frequency loop in the visible string inventory less likely than the AutoFarm hot paths. It is not proof of absence: the payload is incompletely lifted and could assemble names dynamically or hide them in unresolved constants.
+
 No HTTP behavior has been confirmed from the telemetry payload so far. The earlier conclusion remains: the separate AutoFarm script contains the strongest confirmed explanation for bomb-count-dependent lag; the telemetry payload is still only partially reconstructed.
 
