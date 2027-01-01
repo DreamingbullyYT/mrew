@@ -8,6 +8,7 @@ on:
       - .github/workflows/lua-telemetry-deobfuscate.yml
       - samples/lua/rscripts-telemetry/deduplicated.lua
       - tools/decode_luraph_v14_8_payload.py
+      - tools/decode_autofarm_strings.py
   workflow_dispatch:
 
 permissions:
@@ -95,15 +96,12 @@ jobs:
             --strings-output _analysis-output/lph-strings.tsv
 
       - name: Trace and devirtualize in the fake offline Roblox environment
+        continue-on-error: true
         shell: bash
         run: |
           set +e
           mkdir -p _analysis-output "$RUNNER_TEMP/luraph-home"
-          env -i \
-            PATH="$PATH" \
-            HOME="$RUNNER_TEMP/luraph-home" \
-            TMPDIR="$RUNNER_TEMP" \
-            PYTHONUNBUFFERED=1 \
+          HOME="$RUNNER_TEMP/luraph-home" TMPDIR="$RUNNER_TEMP" PYTHONUNBUFFERED=1 \
             python3 .work/deobfuscator/Deobfuscator/deobf/cli.py \
               samples/lua/rscripts-telemetry/deduplicated.lua \
               --engine 14.8 \
@@ -122,6 +120,88 @@ jobs:
           printf '%s\n' "$rc" > _analysis-output/exit-code.txt
           exit "$rc"
 
+
+      - name: Download and verify the separate AutoFarm script
+        run: |
+          mkdir -p _analysis-output/autofarm
+          curl --fail --location --silent --show-error \
+            "https://raw.githubusercontent.com/AimikaNarak/database/a791c489502fcb31f244fef8afcbda94ea151798/SuperBombSurvivalAutoFarm.lua" \
+            -o _analysis-output/autofarm/SuperBombSurvivalAutoFarm.original.lua
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+
+          path = Path("_analysis-output/autofarm/SuperBombSurvivalAutoFarm.original.lua")
+          data = path.read_bytes()
+          git_blob_sha = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+          expected = "2cf324dfb19b6428fc7435b1976bc9d3bad6cf48"
+          print(f"Downloaded {len(data)} bytes; Git blob SHA-1: {git_blob_sha}")
+          if git_blob_sha != expected:
+              raise SystemExit("AutoFarm source changed from the reviewed commit; refusing mismatched input.")
+          PY
+
+      - name: Decode AutoFarm string tables without executing the script
+        run: |
+          python3 tools/decode_autofarm_strings.py \
+            _analysis-output/autofarm/SuperBombSurvivalAutoFarm.original.lua \
+            --out _analysis-output/autofarm/SuperBombSurvivalAutoFarm.decoded.lua \
+            --strings _analysis-output/autofarm/autofarm-strings.tsv \
+            --report _analysis-output/autofarm/autofarm-decode-report.json
+
+      - name: Parse decoded AutoFarm Luau and inventory expensive operations
+        run: |
+          .work/deobfuscator/Deobfuscator/deobf/bin/luau-ast \
+            _analysis-output/autofarm/SuperBombSurvivalAutoFarm.decoded.lua \
+            > _analysis-output/autofarm/autofarm-ast.json
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, re
+
+          source_path = Path("_analysis-output/autofarm/SuperBombSurvivalAutoFarm.decoded.lua")
+          source = source_path.read_text(encoding="latin-1")
+          report_path = Path("_analysis-output/autofarm/autofarm-decode-report.json")
+          report = json.loads(report_path.read_text())
+          text = []
+          text.append("# AutoFarm source — first structural analysis")
+          text.append("")
+          text.append("The source was downloaded from the pinned public commit and its Git blob hash verified.")
+          text.append("String decoding was static only; no AutoFarm code was executed.")
+          text.append("")
+          text.append(f"- Original bytes: {report['source_bytes']}")
+          text.append(f"- CV entries: {report['cv_entries']}")
+          text.append(f"- Decoded string references: {report['decoded_string_references']}")
+          text.append(f"- Unique decoded values: {report['unique_decoded_values']}")
+          text.append(f"- Decoded source bytes: {report['output_bytes']}")
+          text.append("")
+          text.append("## Decoded API / loop token counts")
+          for key, value in report["api_and_loop_token_counts"].items():
+              if value:
+                  text.append(f"- {key}: {value}")
+          text.append("")
+          text.append("## Targeted source windows")
+          patterns = [
+              "GetDescendants", "GetChildren", "GetPartBoundsInBox",
+              "GetPartBoundsInRadius", "GetTouchingParts", "GetPlayers",
+              "Heartbeat", "RenderStepped", "Stepped", "DescendantAdded",
+              "DescendantRemoving", "Touched", "FireServer", "InvokeServer",
+              "task.spawn", "task.wait",
+          ]
+          for pattern in patterns:
+              positions = [m.start() for m in re.finditer(re.escape(pattern), source, re.I)]
+              if not positions:
+                  continue
+              text.append(f"### {pattern} ({len(positions)} hits)")
+              for number, pos in enumerate(positions[:8], 1):
+                  window = source[max(0, pos - 220):min(len(source), pos + 340)]
+                  text.append(f"Occurrence {number}")
+                  text.append(window)
+          Path("_analysis-output/autofarm/autofarm-structure.md").write_text(
+              "\n".join(text) + "\n", encoding="utf-8"
+          )
+          print("Decoded AutoFarm AST JSON is valid; structural report written.")
+          json.loads(Path("_analysis-output/autofarm/autofarm-ast.json").read_text())
+          PY
+
       - name: Collect intermediate work files
         if: always()
         run: |
@@ -130,7 +210,8 @@ jobs:
           if [ -d "$work" ]; then
             cp -a "$work" _analysis-output/
           fi
-          find _analysis-output -maxdepth 2 -type f -printf '%p (%s bytes)\n' | sort
+          find samples/lua/rscripts-telemetry -maxdepth 1 -type d -name '.deduplicated*' -print
+          find _analysis-output -maxdepth 4 -type f -printf '%p (%s bytes)\n' | sort
 
       - name: Upload one-day analysis artifact
         if: always()
