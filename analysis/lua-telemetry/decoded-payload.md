@@ -46,6 +46,13 @@ These names exist in the decoded data. Their presence does **not** prove that th
 
 A search of the decoded buffer did not identify a readable HTTP URL or hostname. That is not proof that no endpoint is assembled dynamically or stored in a further encoded form.
 
+
+## 3a. Whole-buffer printable-byte sweep
+
+A second scan, independent of the tagged-string heuristic, searched the entire 67,036-byte decoded buffer for printable ASCII runs of at least four bytes. It found 362 runs (4,642 printable bytes in total). The only run matching the endpoint-related search terms was `HttpService`; no literal URL scheme, `www.`, `.com`, `.net`, `webhook`, `telemetry`, `rscripts`, or `api.` string was found.
+
+This narrows the plain-text search result, but it does not rule out bytewise-encrypted values, split strings, compressed data, dynamically assembled endpoints, or data decoded by later VM stages.
+
 ## 4. What this tells us — and what it does not
 
 The `LPH%` block is not merely decorative text: it is a base-85 representation of a binary buffer consumed by the obfuscated VM. We have removed one encoding layer and recovered a useful string inventory.
