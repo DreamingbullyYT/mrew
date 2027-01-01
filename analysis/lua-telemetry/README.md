@@ -13,10 +13,12 @@ The sample was supplied in this conversation as the script downloaded from the R
 
 ## Initial observations
 
-- The original file is approximately 276 KB and contains two identical obfuscated blocks.
-- The deduplicated copy is approximately 138 KB.
+- The original file is 276,046 bytes and consists of two byte-for-byte identical copies of the same 138,023-byte file.
+- The deduplicated copy is 138,023 bytes and preserves one complete copy.
 - The visible wrapper invokes an `init` function, when present, with the identifier `6ada759f5c9f16701497a751`.
 - Initial static string inspection did not expose a reliable plaintext network endpoint inside the obfuscated payload. This is not proof that it makes no network requests.
+
+See [initial-static-scan.md](initial-static-scan.md) for the first structural inventory and toolchain check.
 
 ## Investigation goals
 
