@@ -31,6 +31,10 @@ See [initial-static-scan.md](initial-static-scan.md) for the first structural in
 
 Treat the payload as untrusted. Do not execute it just to inspect it. Keep findings evidence-based: distinguish recovered behavior from hypotheses, and retain offsets or excerpts for important findings.
 
+## Tooling review
+
+- [Offline devirtualizer environment review](devirtualizer-environment.md)
+
 ## Current extraction progress
 
 - [Initial static scan](initial-static-scan.md)
