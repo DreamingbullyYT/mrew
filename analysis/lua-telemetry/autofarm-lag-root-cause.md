@@ -16,6 +16,19 @@ Both workloads grow with the number of active bombs. The second can multiply the
 
 This is a strong, direct code-level match for “lag when there are many bombs”. The exact percentage of frame time it consumes on a particular phone cannot be measured from static source alone; that requires an in-game profiler or controlled A/B test. The algorithmic cause is, however, visible and reproducible from the code structure.
 
+## Automated decode verification
+
+The corrected decoder and workflow were independently validated in [GitHub Actions run 5](https://github.com/DreamingbullyYT/mrew/actions/runs/53145183540):
+
+- 4,829 encoded string references decoded.
+- 807 unique decoded values recovered.
+- Decoded source size: **187,395 bytes** (from 264,140 bytes).
+- Decoded source SHA-256: `05de7ed9a8a67f74bc2482e0d6e575e4762a9a2179605458b459c9f82927678b`.
+- The TSV contains 4,829 decoded references.
+- `luau-ast` parsed the decoded file and the AST JSON was validated.
+
+The committed decoded source matches the output hash from the workflow artifact. No AutoFarm code was executed during this verification.
+
 ## Evidence
 
 Offsets below refer to the committed decoded one-line source file `samples/lua/autofarm/SuperBombSurvivalAutoFarm.decoded.lua`.
@@ -67,7 +80,7 @@ The rough work per planning tick therefore grows with both the number of bombs/t
 
 ## What is not implicated by the available evidence
 
-The RScripts telemetry payload is a separate Luraph v14.8 file. Its first offline fake-environment trace completed 45 observed statements in approximately 0.19 seconds and did not reveal a repeated bomb-processing loop or a clear telemetry URL. The devirtualization was incomplete, so this does **not** prove telemetry is harmless. It does mean the AutoFarm source currently provides much stronger, direct evidence for the bomb-count-related lag.
+The RScripts telemetry payload is a separate Luraph v14.8 file. The latest offline fake-environment run captured 45 statements in approximately 0.31 seconds, including temporary Path2D and event-availability probes that were disconnected immediately. It did not reveal a repeated bomb-processing loop in the captured portion. However, the devirtualizer decoded **0 lazy constants**, produced no buffer patches, and ended with an internal `Bad file descriptor` error after the trace completed; the protected payload therefore remains only partially understood. This does **not** prove telemetry is harmless. It does mean the AutoFarm source currently provides much stronger, direct evidence for the bomb-count-related lag.
 
 ## Recommended performance fix
 
