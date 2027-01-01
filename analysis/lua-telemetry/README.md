@@ -1,0 +1,30 @@
+# RScripts telemetry payload — investigation
+
+Status: static analysis in progress. This sample has **not** been executed.
+
+## Provenance
+
+The sample was supplied in this conversation as the script downloaded from the RScripts telemetry loader. Its header identifies **Luraph Obfuscator v14.8**.
+
+## Files
+
+- `original-script.txt` — original supplied text, preserved with both repeated obfuscated blocks.
+- `deduplicated.lua` — one copy of the repeated obfuscated block, prepared for easier analysis.
+
+## Initial observations
+
+- The original file is approximately 276 KB and contains two identical obfuscated blocks.
+- The deduplicated copy is approximately 138 KB.
+- The visible wrapper invokes an `init` function, when present, with the identifier `6ada759f5c9f16701497a751`.
+- Initial static string inspection did not expose a reliable plaintext network endpoint inside the obfuscated payload. This is not proof that it makes no network requests.
+
+## Investigation goals
+
+1. Recover strings and control flow without running the unknown payload in Roblox.
+2. Identify telemetry collection, outbound requests, identifiers, and any remote code loading.
+3. Separate telemetry behavior from the separate AutoFarm script.
+4. Only then assess whether the telemetry code contributes to lag or other unwanted behavior.
+
+## Safety / handling
+
+Treat the payload as untrusted. Do not execute it just to inspect it. Keep findings evidence-based: distinguish recovered behavior from hypotheses, and retain offsets or excerpts for important findings.
