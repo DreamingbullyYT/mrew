@@ -137,3 +137,19 @@ With the writer fixed, run 13 found candidates `[2, 27]`, selected root 27, and 
 The fake harness also observed a secondary `loadstring` argument of 2,438 bytes, but stock logging preserved only its first 200 characters. The static string inventory contains a 2,311-character ASCII-art banner; that does not establish that the full 2,438-byte source consists only of a banner. Run 16 now patches the disposable harness to log complete `loadstring` source arguments up to 16 KB, retaining only a 200-character preview for larger chunks. This is capture-only instrumentation; it does not add execution or network access.
 
 No `RequestAsync`, `GetAsync`, or `PostAsync` invocation has been observed in the trace. The telemetry payload remains incompletely recovered. The separate AutoFarm source remains the high-confidence explanation for lag that increases with bomb count.
+
+## 10. Run 16: complete short `loadstring` argument captured
+
+The disposable trace harness was patched to log the complete source argument for intercepted `loadstring` calls up to 16 KiB (larger chunks retain the 200-character preview). Run 16 completed successfully and captured the previously truncated 2,438-byte chunk in full.
+
+- Exact source length: 2,438 bytes, 35 lines.
+- SHA-256: `fa22c4d9aefad170807c1dccd3de7ea8ac66ea6888b026f961db38fa1a939e32`.
+- The first ~2.3 KiB are an ASCII-art banner inside a Lua long comment.
+- The executable remainder is the wrapper:
+  `return setfenv(function(...) return MsHemI(...) end, setmetatable({ ["MsHemI"] = ... }, { __index = getfenv((...)) }))`
+- In effect, the chunk returns a function that forwards calls to an injected `MsHemI` function, while installing a small environment mapping `MsHemI` to the chunk's vararg and inheriting missing globals from the supplied environment. The actual `MsHemI` function body is not contained in these 2,438 bytes.
+
+This captured helper contains no literal URL, `HttpService` method, `RequestAsync`, `GetAsync`, `PostAsync`, `Heartbeat`, `Stepped`, or bomb reference. It is loader/environment glue, not the recovered telemetry implementation. The harness trace separately emits the plain text `removed at so its gonna be shit osrry!`; that line is outside the 2,438-byte argument, and its origin has not been established.
+
+Run 16 otherwise matches run 13: the alternate root 27 is selected (score 178 to 2), but the static output is still a partial 15,230-byte fragment with 2 lifted functions, 1 unresolved VM block, 0 unstructured jumps, and 0 new constant requests. The unresolved numeric loop still depends on the opaque result `TempVal("155_264_3", 1)`. The short helper capture therefore closes one evidence gap, but it does not recover the main protected code or prove the behavior of `MsHemI`.
+
