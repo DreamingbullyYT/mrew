@@ -9,6 +9,7 @@ on:
       - samples/lua/rscripts-telemetry/deduplicated.lua
       - tools/decode_luraph_v14_8_payload.py
       - tools/decode_autofarm_strings.py
+      - tools/patch_luraph_root_scan.py
   workflow_dispatch:
 
 permissions:
@@ -107,7 +108,7 @@ jobs:
         run: |
           set +e
           mkdir -p _analysis-output "$RUNNER_TEMP/luraph-home"
-          HOME="$RUNNER_TEMP/luraph-home" TMPDIR="$RUNNER_TEMP" PYTHONUNBUFFERED=1 \
+          HOME="$RUNNER_TEMP/luraph-home" TMPDIR="$RUNNER_TEMP" PYTHONUNBUFFERED=1 DEVIRT_DEBUG=1 DEVIRT_ERRS=1 \
             python3 .work/deobfuscator/Deobfuscator/deobf/cli.py \
               samples/lua/rscripts-telemetry/deduplicated.lua \
               --engine 14.8 \
