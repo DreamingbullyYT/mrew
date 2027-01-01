@@ -122,10 +122,17 @@ def main() -> int:
     # The stock harness logs only the first 200 characters; that hid the observed
     # 2,438-byte secondary chunk.
     envlog = args.envlog.read_text(encoding="utf-8")
-    old_loadstring = '\\tcomment("loadstring() of " .. #src .. " bytes: " .. quote(R.sub(src, 1, 200)))'
-    new_loadstring = '\\tcomment("loadstring() of " .. #src .. " bytes: " .. quote(#src <= 16384 and src or R.sub(src, 1, 200)))'
-    envlog = replace_once(envlog, old_loadstring, new_loadstring, "full short-loadstring capture")
-    args.envlog.write_text(envlog, encoding="utf-8", newline="\\n")
+    old_loadstring = 'comment("loadstring() of " .. #src .. " bytes: " .. quote(R.sub(src, 1, 200)))'
+    new_loadstring = 'comment("loadstring() of " .. #src .. " bytes: " .. quote(#src <= 16384 and src or R.sub(src, 1, 200)))'
+    lines = envlog.splitlines()
+    hits = [i for i, line in enumerate(lines) if old_loadstring in line or new_loadstring in line]
+    if len(hits) != 1:
+        raise SystemExit("Expected one short-loadstring logging call; refusing ambiguous patch.")
+    li = hits[0]
+    if old_loadstring in lines[li]:
+        lines[li] = lines[li].replace(old_loadstring, new_loadstring, 1)
+    envlog = "\n".join(lines) + "\n"
+    args.envlog.write_text(envlog, encoding="utf-8", newline="\n")
 
     print("Patched nested-root, symbolic-loop, and short-loadstring diagnostics.")
     return 0
