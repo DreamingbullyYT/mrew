@@ -231,7 +231,7 @@ def second_stage_decoder(values: list[bytes], source: str):
         raise ValueError(f"second-stage base64 alphabet has {len(alphabet)} bytes, expected 64")
     alphabet_map = {ch: i for i, ch in enumerate(alphabet)}
 
-    key_match = re.search(r"local t=\{(.*?)\}local M=32", source, re.S)
+    key_match = re.search(r"local VV,YV do.*?local t=\{(.*?)\}local M=32", source, re.S)
     if not key_match:
         raise ValueError("could not find the 32-byte rolling decode key")
     rolling_key = [int(x) for x in re.findall(r"\d+", key_match.group(1))]
