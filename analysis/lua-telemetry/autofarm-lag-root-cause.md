@@ -46,7 +46,7 @@ That is a full child-list traversal plus per-candidate Instance/executor work at
   followed by `O.lastPlan = now`. That caps planning to about 10 runs/second when the player is alive and in a round.
 - It calls `l(playerPosition, now)` to build the hazard/threat list (function begins at offset **150,068**).
 - `l` calls `workspace.Bombs:GetChildren()` again, classifies candidate bombs with `X`, reads position and velocity, extrapolates movement, and can add multiple threat points for one bomb. It also scans CollectionService tags `Burning` and `Electric`, plus recent explosions.
-- The player starts with `flyOn = true`, so when the threat list is non-empty, the Heartbeat planner selects the 3D safe-position routine `s` (offset **153,712**).
+- The player starts with `flyOn = true`, so when the threat list is non-empty, the Heartbeat planner selects the 3D safe-position routine `s` (offset **153,712**). A further gating issue is visible around offset **179,200**: the planner calls `s` (or the ground routine `x`) *before* it checks `O.dodgeOn`. The `Auto dodge` setting therefore gates the later movement decision, but does not prevent the expensive route search from running. Turning Auto dodge off alone may not remove that CPU cost.
 - `s` searches **12 directions** (`D = 12`), up to **6 horizontal distances** (`L = {0, 10, 20, 32, 48, 70}`), and **5 vertical offsets** (`S = {0, 14, 28, 42, -14}`). Because the zero-distance candidate is only checked in the first direction, this is up to **305 candidate positions** per pass.
 - For each eligible candidate, `F(candidate, threats)` searches the entire threat list for the nearest danger. If the score improves, the planner also performs `q` (raycast line-of-sight) and `k` (`workspace:GetPartBoundsInRadius(candidate, 2.5, ...)`).
 - If the first search cannot find a sufficiently safe location, the code can call `s` a second time with an alternate vertical constraint.
@@ -71,7 +71,7 @@ The RScripts telemetry payload is a separate Luraph v14.8 file. Its first offlin
 
 ## Recommended performance fix
 
-The first A/B test should be to turn **“Slow + push away bombs” OFF** while leaving the other settings unchanged. The source persists this setting as `bombCtlOn`; the default for a fresh configuration is true.
+The cleanest first A/B test is to turn **“Slow + push away bombs” OFF** while leaving the other settings unchanged. The source persists this setting as `bombCtlOn`; the default for a fresh configuration is true (a previously saved `SBSHub.json` setting can override it). For a second test, turn **“Fly freely” OFF** to select the smaller ground planner instead of the 3D search. Do not rely on turning **“Auto dodge” OFF** as a CPU test: the current code calculates the route before checking that toggle.
 
 For a code fix, avoid enumerating `workspace.Bombs:GetChildren()` and running ownership/Instance queries on every physics step. Maintain a candidate-bomb set from `Bombs.ChildAdded` / `ChildRemoved` (plus a one-time initial scan), cache the relevant BasePart/PrimaryPart and classification, then process that set on a throttled cadence or in a time-sliced batch. Revalidate cached references when an item changes or is removed.
 
