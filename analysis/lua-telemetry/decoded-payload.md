@@ -83,3 +83,26 @@ The result is consistent with publicly documented limitations in recovering some
 2. Determine whether the intercepted 2,438-byte loadstring stage can be analysed statically without running it in Roblox.
 3. Keep the network API names in the string inventory as leads only; do not infer actual requests from symbol presence.
 4. Keep AutoFarm's bomb-related performance analysis separate from the still-incomplete telemetry devirtualization.
+
+## 7. Preserved intermediate prototype/table data (run 6)
+
+The sixth workflow run completed successfully and, with hidden files included, preserved the devirtualizer's intermediate JSON at `.deduplicated.luraph_v14_8_work/deduplicated.protos.json`.
+
+Static inventory of that file:
+
+- 49 prototype records.
+- 946 table records.
+- 4,180 string-valued JSON leaves (this count includes repeated environment metadata such as `userdata` and is not a count of unique payload strings).
+- Root callee: prototype ID `2`; the devirtualizer's only root candidate is also `2`.
+- No override records were emitted.
+- The root table (table 500) contains Luraph/runtime bootstrap references including `loadstring`, `identifyexecutor`, `getfenv`, `setfenv`, `debug`, `buffer`, and Roblox API/class names such as `HttpService`, `RequestAsync`, `GetAsync`, `PostAsync`, `RunService`, `Workspace`, `Path2D`, `ScreenGui`, and `Frame`.
+- A separate table (603) also references `identifyexecutor`.
+
+Interpretation: this proves the protected VM/bootstrap has references to these capabilities and Roblox APIs, but does not prove that the payload invokes every one of them, performs a network request, or sends telemetry. The table values include unresolved table/prototype references and encoded numeric arrays; the JSON is intermediate devirtualizer state, not recovered Lua source.
+
+The log confirms why the run is still not a full devirtualization: the first pass walked one function and left 3 unlifted blocks; the later pass reported 36 functions and 11 unlifted blocks, with zero lazy-constant requests and zero buffer patches. It then refused to emit static source because the selected root was still Luraph VM/bootstrap scaffolding. The final CLI failure is an `OSError: [Errno 9] Bad file descriptor`.
+
+The fake-environment trace separately records a `task.delay(375, ...)` call. Treat this as a captured scheduled call in the harness, not proof of a 375-second loop or a source-level delay in the unknown payload: the trace is incomplete and the devirtualized callback was not recovered.
+
+Run 6 artifact: [downloadable GitHub Actions artifact](https://github.com/DreamingbullyYT/mrew/actions/runs/53145982833). The artifact expires after one day; the extracted intermediate JSON is described here so the findings remain in the repository.
+
