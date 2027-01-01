@@ -1,0 +1,142 @@
+name: Luraph v14.8 offline investigation
+
+on:
+  push:
+    branches:
+      - analysis/rscripts-telemetry-luraph-v14.8
+    paths:
+      - .github/workflows/lua-telemetry-deobfuscate.yml
+      - samples/lua/rscripts-telemetry/deduplicated.lua
+      - tools/decode_luraph_v14_8_payload.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: luraph-v14-8-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deobfuscate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout investigation branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Checkout pinned v14.8 deobfuscator
+        uses: actions/checkout@v4
+        with:
+          repository: larpcorrupt/luraph-v15-v14.x-deobfuscator
+          ref: a577e5f8f4cd031978f8ec935b9785b5495374ac
+          path: .work/deobfuscator
+          persist-credentials: false
+
+      - name: Checkout Luau runtime source
+        uses: actions/checkout@v4
+        with:
+          repository: luau-lang/luau
+          ref: 0.739
+          path: .work/luau-src
+          persist-credentials: false
+
+      - name: Patch Luau Vector3 metatable for the Roblox emulation layer
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path(".work/luau-src/VM/src/lveclib.cpp")
+          source = path.read_text(encoding="utf-8")
+          original = "    lua_setreadonly(L, -1, true);\n    lua_pop(L, 1); // pop the metatable\n"
+          patched = "    // deobf: keep writable; envlog.luau adds Roblox Vector3 members\n    lua_pop(L, 1); // pop the metatable\n"
+          if patched in source:
+              print("Vector metatable is already patched.")
+          elif source.count(original) == 1:
+              path.write_text(source.replace(original, patched), encoding="utf-8")
+              print("Applied the single expected v0.739 patch.")
+          else:
+              raise SystemExit("Unexpected lveclib.cpp contents; refusing an ambiguous patch.")
+          PY
+
+      - name: Build Luau CLI and AST parser
+        run: |
+          cmake -S .work/luau-src -B .work/luau-src/build-deobf \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DLUAU_BUILD_TESTS=OFF \
+            -DLUAU_STATIC_CRT=ON \
+            -DCMAKE_C_COMPILER=gcc \
+            -DCMAKE_CXX_COMPILER=g++
+          cmake --build .work/luau-src/build-deobf --parallel 2 \
+            --target Luau.Repl.CLI Luau.Ast.CLI
+          install -D .work/luau-src/build-deobf/luau \
+            .work/deobfuscator/Deobfuscator/deobf/bin/luau
+          install -D .work/luau-src/build-deobf/luau-ast \
+            .work/deobfuscator/Deobfuscator/deobf/bin/luau-ast
+
+      - name: Check runtime and parse the protected source
+        run: |
+          printf 'print("Luau runtime ready")\n' > .work/runtime-check.luau
+          .work/deobfuscator/Deobfuscator/deobf/bin/luau .work/runtime-check.luau
+          .work/deobfuscator/Deobfuscator/deobf/bin/luau-ast \
+            samples/lua/rscripts-telemetry/deduplicated.lua \
+            > .work/source-ast.json
+          python3 -c 'import json; json.load(open(".work/source-ast.json")); print("Luau AST JSON is valid.")'
+
+      - name: Decode and statically inventory the LPH payload
+        run: |
+          mkdir -p _analysis-output
+          python3 tools/decode_luraph_v14_8_payload.py \
+            samples/lua/rscripts-telemetry/deduplicated.lua \
+            -o _analysis-output/lph-payload.bin \
+            --strings-output _analysis-output/lph-strings.tsv
+
+      - name: Trace and devirtualize in the fake offline Roblox environment
+        shell: bash
+        run: |
+          set +e
+          mkdir -p _analysis-output "$RUNNER_TEMP/luraph-home"
+          env -i \
+            PATH="$PATH" \
+            HOME="$RUNNER_TEMP/luraph-home" \
+            TMPDIR="$RUNNER_TEMP" \
+            PYTHONUNBUFFERED=1 \
+            python3 .work/deobfuscator/Deobfuscator/deobf/cli.py \
+              samples/lua/rscripts-telemetry/deduplicated.lua \
+              --engine 14.8 \
+              --output "$GITHUB_WORKSPACE/_analysis-output/deobfuscated.lua" \
+              --timeout 90 \
+              --budget 30 \
+              --max-runs 12 \
+              --devirt-rounds 200 \
+              --strings \
+              --raw \
+              --debug \
+              --keep-work \
+              --trace-fallback \
+              > _analysis-output/deobfuscator.log 2>&1
+          rc=$?
+          printf '%s\n' "$rc" > _analysis-output/exit-code.txt
+          exit "$rc"
+
+      - name: Collect intermediate work files
+        if: always()
+        run: |
+          mkdir -p _analysis-output
+          work="samples/lua/rscripts-telemetry/.deduplicated.luraph_v14_8_work"
+          if [ -d "$work" ]; then
+            cp -a "$work" _analysis-output/
+          fi
+          find _analysis-output -maxdepth 2 -type f -printf '%p (%s bytes)\n' | sort
+
+      - name: Upload one-day analysis artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: luraph-v14-8-analysis
+          path: _analysis-output/
+          if-no-files-found: warn
+          retention-days: 1
