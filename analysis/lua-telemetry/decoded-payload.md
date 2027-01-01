@@ -59,9 +59,27 @@ The `LPH%` block is not merely decorative text: it is a base-85 representation o
 
 We have **not** recovered the original telemetry source, identified a destination server, or established which of the listed APIs are actually called. Do not equate string presence with execution.
 
-## 5. Next analysis
+## 5. Offline v14.8 trace result
 
-1. Map the binary container structure and identify its constant/string tables versus VM instructions.
-2. Run a compatible v14.8 devirtualizer only in offline/fake-environment mode, after reviewing its exposed globals and execution boundary.
-3. Compare its recovered trace with the static string inventory.
-4. Inspect the separate AutoFarm script independently before attributing bomb-related lag to either component.
+The pinned offline devirtualizer was run again on 2027-01-01 in the fake Roblox environment:
+
+- Workflow: [run 5](https://github.com/DreamingbullyYT/mrew/actions/runs/53145183540)
+- Embedded buffer extraction: successful; the 67,036-byte payload hash matched the static extraction above.
+- Path2D probe: **10 model answers** were generated.
+- Behaviour trace: **45 statements in approximately 0.31 seconds**.
+- Lazy constants: **0 calls, 0 decoded**; buffer patches: **0**.
+- Partial lift: 36 functions reported, with 11 unlifted blocks.
+- CLI exit: **1**, ending with `OSError: [Errno 9] Bad file descriptor` after the trace had finished.
+
+The captured trace shows setup-time compatibility probes: it creates a temporary `ScreenGui` / `Frame` / `Path2D`, queries curve methods, creates temporary folders, tests `DescendantAdded` signals on several objects, and disconnects those test connections. The captured callbacks are empty. It also intercepts a 2,438-byte `loadstring` payload, but this run did not recover its full source.
+
+This trace does not show a bomb-count-dependent or persistent telemetry loop. It is not a full execution trace of the protected payload, so it cannot establish that no such code exists deeper in the VM.
+
+The result is consistent with publicly documented limitations in recovering some Luraph v14.8 samples: a fake Path2D implementation may not reproduce the client-side values used by a later decode stage, leaving the VM payload locked. See the [v14.8 technical notes](https://github.com/iSacredRivals/things/blob/main/LURAPH_V14.md). This is a plausible explanation for the zero decoded constants here, not a proven diagnosis of this exact sample.
+
+## 6. Next analysis
+
+1. Preserve and inspect the devirtualizer's hidden working files, including its prototype and chunk outputs.
+2. Determine whether the intercepted 2,438-byte loadstring stage can be analysed statically without running it in Roblox.
+3. Keep the network API names in the string inventory as leads only; do not infer actual requests from symbol presence.
+4. Keep AutoFarm's bomb-related performance analysis separate from the still-incomplete telemetry devirtualization.
