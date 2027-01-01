@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Patch the pinned Luraph v14.8 driver to report nested runtime frames as alternate roots.
+"""Patch the pinned Luraph v14.8 deobfuscator with safe diagnostics only.
 
-This changes only the disposable Actions checkout of the third-party deobfuscator.
-The repository's protected Lua input is not modified or executed.
+All edits apply to the disposable Actions checkout, never to the protected Lua
+input. The patch keeps the primary root first, adds nested frame IDs as
+fallbacks, and reports why alternates/VM numeric loops remain unresolved.
 """
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
 
-OLD = "    return ranked\n\n\ndef _trace_root_hint"
-NEW = """    # Keep nested instrumented frames as diagnostic alternate roots too.
+OLD_ROOTS = "    return ranked\n\n\ndef _trace_root_hint"
+NEW_ROOTS = """    # Keep nested instrumented frames as diagnostic alternate roots too.
     # The immediate child remains first; deeper frames are tested only when
     # the primary lift is classified as Luraph/bootstrap scaffolding.
     nested_hits = {}
@@ -31,21 +32,77 @@ NEW = """    # Keep nested instrumented frames as diagnostic alternate roots too
 
 def _trace_root_hint"""
 
+ROOT_ANCHOR = """            candidates, current_root = _dump_root_candidates(ppath)
+            if (base_score >= 24 or probe_only) and len(candidates) > 1:
+"""
+ROOT_REPLACEMENT = """            candidates, current_root = _dump_root_candidates(ppath)
+            if os.environ.get("DEVIRT_DEBUG"):
+                try:
+                    dump_size = Path(ppath).stat().st_size
+                except OSError:
+                    dump_size = -1
+                print("[*] alternate-root state: candidates=%r current=%r dump_bytes=%d"
+                      % (candidates, current_root, dump_size), file=sys.stderr)
+            if (base_score >= 24 or probe_only) and len(candidates) > 1:
+"""
+
+SKIP_ANCHOR = """                    if pid == current_root or tried >= scan_limit:
+                        continue
+                    tried += 1
+                    if not _set_dump_root(ppath, pid):
+                        continue
+"""
+SKIP_REPLACEMENT = """                    if pid == current_root:
+                        if os.environ.get("DEVIRT_DEBUG"):
+                            print("[*]   alternate root #%d is current; skipped" % pid, file=sys.stderr)
+                        continue
+                    if tried >= scan_limit:
+                        break
+                    tried += 1
+                    if not _set_dump_root(ppath, pid):
+                        if os.environ.get("DEVIRT_DEBUG"):
+                            print("[*]   alternate root #%d could not be selected from dump %s"
+                                  % (pid, ppath), file=sys.stderr)
+                        continue
+"""
+
+SYM_OLD = '                raise Unsupported("numeric for with symbolic bounds")'
+SYM_NEW = '''                def short_bound(value):
+                    text = repr(value)
+                    return text if len(text) <= 180 else text[:177] + "..."
+                raise Unsupported("numeric for with symbolic bounds: from=%s; to=%s; step=%s"
+                                  % (short_bound(a), short_bound(b), short_bound(c)))'''
+
+
+def replace_once(source: str, old: str, new: str, label: str) -> str:
+    if new in source:
+        return source
+    if source.count(old) != 1:
+        raise SystemExit(f"Expected one exact {label} patch anchor; refusing an ambiguous patch.")
+    return source.replace(old, new, 1)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--driver", required=True, type=Path)
+    parser.add_argument("--luasym", required=True, type=Path)
     args = parser.parse_args()
-    source = args.driver.read_text(encoding="utf-8")
-    if source.count(NEW):
-        print("Nested-root diagnostic patch is already present.")
-        return 0
-    if source.count(OLD) != 1:
-        raise SystemExit("Expected one exact Luraph root-ranking anchor; refusing an ambiguous patch.")
-    patched = source.replace(OLD, NEW, 1)
-    compile(patched, str(args.driver), "exec")
-    args.driver.write_text(patched, encoding="utf-8", newline="\n")
-    print("Patched pinned driver; immediate child remains primary and nested frames are fallback candidates.")
+
+    driver = args.driver.read_text(encoding="utf-8")
+    driver = replace_once(driver, OLD_ROOTS, NEW_ROOTS, "nested-root ranking")
+    driver = replace_once(driver, ROOT_ANCHOR, ROOT_REPLACEMENT, "root diagnostics")
+    driver = replace_once(driver, SKIP_ANCHOR, SKIP_REPLACEMENT, "root skip diagnostics")
+    compile(driver, str(args.driver), "exec")
+    args.driver.write_text(driver, encoding="utf-8", newline="\n")
+
+    luasym = args.luasym.read_text(encoding="utf-8")
+    luasym = replace_once(luasym, SYM_OLD, SYM_NEW, "symbolic numeric-for diagnostics")
+    compile(luasym, str(args.luasym), "exec")
+    args.luasym.write_text(luasym, encoding="utf-8", newline="\n")
+
+    print("Patched nested-root diagnostics and symbolic numeric-for bound reporting.")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
