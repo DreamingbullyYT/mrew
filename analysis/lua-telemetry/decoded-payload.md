@@ -96,7 +96,7 @@ Static inventory of that file:
 - Root callee: prototype ID `2`; the devirtualizer's only root candidate is also `2`.
 - No override records were emitted.
 - Table 500 is a shared runtime/library table referenced by 27 other table entries; it contains Luraph/runtime bootstrap references including `loadstring`, `identifyexecutor`, `getfenv`, `setfenv`, `debug`, and `buffer`, alongside Roblox API/class names.
-- More importantly, table 115 is referenced by table 113 and contains a mixed set of payload constants: `HttpService`, `RequestAsync`, `GetAsync`, `PostAsync`, `identifyexecutor`, `workspace`, `RunService`, `Path2D`, `Instance`, `Folder`, `ScreenGui`, `Frame`, `Vector2`, `Vector3`, `CFrame`, `Enum`, and other APIs. This is stronger evidence that these names are in the protected program's constant pool, but still does not prove which branches invoke them.
+- Table 115 is referenced by table 113 (prototype 1) and contains names such as `HttpService`, `RequestAsync`, `GetAsync`, `PostAsync`, `identifyexecutor`, `workspace`, `RunService`, `Path2D`, `Instance`, and GUI/math types. Table 115 also points to table 282 (prototype 2) at array slot 84. This places those names in the outer captured table associated with prototype 1; it is not, by itself, a call site or proof of a network request.
 - Table 603, referenced by table 452, also contains `identifyexecutor`. The actual root prototype is ID `2`, whose table is `282`; table 282 is a small dispatch/closure table that references tables 284–291 and is not itself a readable source body.
 
 Interpretation: this proves the protected VM/bootstrap has references to these capabilities and Roblox APIs, but does not prove that the payload invokes every one of them, performs a network request, or sends telemetry. The table values include unresolved table/prototype references and encoded numeric arrays; the JSON is intermediate devirtualizer state, not recovered Lua source.
@@ -106,4 +106,18 @@ The log confirms why the run is still not a full devirtualization: the first pas
 The fake-environment trace separately records a `task.delay(375, ...)` call. Treat this as a captured scheduled call in the harness, not proof of a 375-second loop or a source-level delay in the unknown payload: the trace is incomplete and the devirtualized callback was not recovered.
 
 Run 6 artifact: [downloadable GitHub Actions artifact](https://github.com/DreamingbullyYT/mrew/actions/runs/53145982833). The artifact expires after one day; the extracted intermediate JSON is described here so the findings remain in the repository.
+
+## 8. Prototype graph and alternate-root investigation
+
+A closer graph walk of the run 6 JSON clarifies the relationship between the two early prototypes:
+
+- Prototype 1 (capture sequence 1) owns table 113. Its captured field `w` points to table 115.
+- Prototype 2 (capture sequence 2, the selected `root_callee`) owns table 282. Table 115 points to table 282 at array slot 84, so the outer table contains a reference to the selected root prototype.
+- Prototype 2's captured field `w` points to table 285. Table 285 has 203 key/value entries; 33 of those values point to other captured prototype tables. This is consistent with a dispatch/child-prototype map and explains why the root walk fans out into many nested functions.
+- Following serialized `{ "t": table_id }` edges outward from table 282 did not find table 115. This is only a statement about the captured table-reference graph: opaque `userdata` upvalues may carry relationships that the JSON graph cannot expose.
+- Table 500 has 172 array entries, contains a shared set of runtime/library names (including HTTP-related Roblox API names), and is referenced by 27 other table entries. Its contents are therefore also compatible with environment/runtime support data; string presence alone cannot distinguish an API capability from a call actually made by the payload.
+
+The runtime markers identify prototype 2 as the immediate child of prototype 1 (`1:1,2:2`), so prototype 2 is not an arbitrary selection. However, the trace also contains deeper nested frames, including prototype 27. The next workflow run now adds those deeper frame IDs to the alternate-root list only when the primary lift is rejected as scaffolding. This will test whether a nested VM function can be lifted independently; even a clean nested function would be a fragment, not proof that it is the entire payload.
+
+No HTTP behavior has been confirmed from the telemetry payload so far. The earlier conclusion remains: the separate AutoFarm script contains the strongest confirmed explanation for bomb-count-dependent lag; the telemetry payload is still only partially reconstructed.
 
