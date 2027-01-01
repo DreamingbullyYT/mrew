@@ -153,3 +153,5 @@ This captured helper contains no literal URL, `HttpService` method, `RequestAsyn
 
 Run 16 otherwise matches run 13: the alternate root 27 is selected (score 178 to 2), but the static output is still a partial 15,230-byte fragment with 2 lifted functions, 1 unresolved VM block, 0 unstructured jumps, and 0 new constant requests. The unresolved numeric loop still depends on the opaque result `TempVal("155_264_3", 1)`. The short helper capture therefore closes one evidence gap, but it does not recover the main protected code or prove the behavior of `MsHemI`.
 
+The full run 16 trace file grows from 566 bytes to 2,890 bytes because the previous preview is now complete. It still records 45 statements in 0.23 seconds and the same fake-environment probes; no new recurring scheduler callback or HTTP request appears. The trailing trace line `removed at so its gonna be shit osrry!` appears outside the intercepted chunk and is retained as an unexplained output string, not interpreted as executable source.
+
