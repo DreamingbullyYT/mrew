@@ -92,7 +92,8 @@ jobs:
         run: |
           DRIVER=".work/deobfuscator/Deobfuscator/deobf/obfuscators/luraph_v14_8/driver.py"
           LUASYM=".work/deobfuscator/Deobfuscator/deobf/luasym.py"
-          python3 tools/patch_luraph_root_scan.py --driver "$DRIVER" --luasym "$LUASYM"
+          ENVLOG=".work/deobfuscator/Deobfuscator/deobf/envlog.luau"
+          python3 tools/patch_luraph_root_scan.py --driver "$DRIVER" --luasym "$LUASYM" --envlog "$ENVLOG"
           python3 -m py_compile "$DRIVER" "$LUASYM"
 
       - name: Decode and statically inventory the LPH payload
