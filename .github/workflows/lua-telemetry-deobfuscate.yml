@@ -118,6 +118,15 @@ jobs:
               > _analysis-output/deobfuscator.log 2>&1
           rc=$?
           printf '%s\n' "$rc" > _analysis-output/exit-code.txt
+          {
+            echo "## Luraph v14.8 fake-environment trace"
+            if [ "$rc" -eq 0 ]; then
+              echo "- Result: completed."
+            else
+              echo "- Result: **failed (exit code $rc)**; this is a best-effort step and does not invalidate the separate AutoFarm static analysis."
+              echo "- Inspect deobfuscator.log and exit-code.txt in the artifact."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
           exit "$rc"
 
 
@@ -147,6 +156,21 @@ jobs:
             --out _analysis-output/autofarm/SuperBombSurvivalAutoFarm.decoded.lua \
             --strings _analysis-output/autofarm/autofarm-strings.tsv \
             --report _analysis-output/autofarm/autofarm-decode-report.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("_analysis-output/autofarm/autofarm-decode-report.json").read_text())
+          if report["decoded_string_references"] != 4829:
+              raise SystemExit(f"Expected 4829 decoded references, got {report['decoded_string_references']}")
+          if report["output_bytes"] >= report["source_bytes"]:
+              raise SystemExit("Decoded output did not shrink; refusing a false success")
+          counts = report["api_and_loop_token_counts"]
+          for name, expected in {"RunService": 2, "Heartbeat": 2, "Stepped": 1}.items():
+              if counts.get(name) != expected:
+                  raise SystemExit(f"Expected {name}={expected}, got {counts.get(name)}")
+          print("Decoder postconditions passed: 4829 references, reduced source, RunService/Heartbeat/Stepped recovered.")
+          PY
 
       - name: Parse decoded AutoFarm Luau and inventory expensive operations
         run: |
