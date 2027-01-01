@@ -35,6 +35,13 @@ Treat the payload as untrusted. Do not execute it just to inspect it. Keep findi
 
 - [Offline devirtualizer environment review](devirtualizer-environment.md)
 
+## AutoFarm lag finding
+
+- [AutoFarm root-cause analysis](autofarm-lag-root-cause.md)
+- [Decoded AutoFarm source](../../samples/lua/autofarm/SuperBombSurvivalAutoFarm.decoded.lua)
+- [Decoded string table](../../samples/lua/autofarm/autofarm-strings.tsv)
+- [AutoFarm decode report](../../samples/lua/autofarm/decode-report.json)
+
 ## Current extraction progress
 
 - [Initial static scan](initial-static-scan.md)
