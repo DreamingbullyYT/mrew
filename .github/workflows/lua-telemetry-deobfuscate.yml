@@ -87,6 +87,41 @@ jobs:
             > .work/source-ast.json
           python3 -c 'import json; json.load(open(".work/source-ast.json")); print("Luau AST JSON is valid.")'
 
+      - name: Expand nested VM frames for alternate-root diagnostics
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path(".work/deobfuscator/Deobfuscator/deobf/obfuscators/luraph_v14_8/driver.py")
+          source = path.read_text(encoding="utf-8")
+          old = "    return ranked\\n\\n\\ndef _trace_root_hint"
+          new = '''    # Retain nested instrumented frames as diagnostic alternate roots.
+          # The primary root remains the immediate child of the outermost frame;
+          # nested candidates are scanned only if that primary lift is scaffolding.
+          nested_hits = {}
+          for line in body.splitlines():
+              m = re.match(r"^\\s*--@\\d+\\s*(.*)$", line)
+              if not m:
+                  continue
+              parts = m.group(1).split(",")
+              for part in parts[2:]:
+                  q = re.match(r"^(\\d+):([^,\\s]*)", part.strip())
+                  if q:
+                      pid = int(q.group(1))
+                      nested_hits[pid] = nested_hits.get(pid, 0) + 1
+          nested = sorted(nested_hits, key=lambda pid: (-nested_hits[pid], -last_seen.get(pid, 0)))
+          ranked.extend(pid for pid in nested if pid not in ranked)
+          return ranked
+
+
+def _trace_root_hint'''
+          if source.count(old) != 1:
+              raise SystemExit("Could not find exactly one expected root-ranking return; refusing patch")
+          path.write_text(source.replace(old, new), encoding="utf-8")
+          print("Added nested call-stack frames as alternate-root diagnostics.")
+          PY
+
       - name: Decode and statically inventory the LPH payload
         run: |
           mkdir -p _analysis-output
