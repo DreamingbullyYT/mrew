@@ -33,7 +33,7 @@ The offline runtime assigns the analyzed source a dedicated fake global environm
 - The harness runs the main source in a coroutine with its fake environment. It has a script time budget, a process timeout, and a no-output stall watchdog.
 - `--studio` selects a different path using an actual Roblox Studio bridge and is **not** used by this workflow.
 
-The workflow additionally sets the devirtualizer process environment to a minimal `env -i` set, uses checkout actions with `persist-credentials: false`, gives the job only `contents: read`, and does not provide repository secrets or an artifact-write token to the analysis subprocess. It stores results only as a one-day Actions artifact and does not commit the reconstructed output back to the repository.
+The workflow uses checkout actions with `persist-credentials: false`, gives the job only `contents: read`, and does not explicitly pass repository secrets to the devirtualizer. The devirtualizer process inherits the GitHub-hosted runner environment, with `HOME` and `TMPDIR` redirected to temporary paths; this is not a minimal environment, and runner-provided variables cannot be ruled out. Results are stored only as a one-day Actions artifact and the reconstructed output is not committed back to the repository.
 
 ## Limitations and residual risk
 
@@ -42,6 +42,8 @@ This is a reviewed fake runtime, **not a formally proven operating-system sandbo
 The fake Roblox API also differs from an actual Roblox client. Environment-dependent branches may fail, take a different path, or remain unrecovered. A returned trace is observed behavior under this fake environment; it is not proof of everything the script does in Roblox.
 
 ## Workflow
+
+The branch workflow also fetches the separate AutoFarm script from a pinned public commit, verifies its Git blob hash, and runs a static string decoder. That step does not execute the AutoFarm script.
 
 The branch workflow is:
 
