@@ -95,8 +95,9 @@ Static inventory of that file:
 - 4,180 string-valued JSON leaves (this count includes repeated environment metadata such as `userdata` and is not a count of unique payload strings).
 - Root callee: prototype ID `2`; the devirtualizer's only root candidate is also `2`.
 - No override records were emitted.
-- Table 500 (a shared runtime/library table referenced by 27 other table entries; **not** the root table) contains Luraph/runtime bootstrap references including `loadstring`, `identifyexecutor`, `getfenv`, `setfenv`, `debug`, `buffer`, and Roblox API/class names such as `HttpService`, `RequestAsync`, `GetAsync`, `PostAsync`, `RunService`, `Workspace`, `Path2D`, `ScreenGui`, and `Frame`.
-- A separate table (603), referenced by table 452, also contains `identifyexecutor`. The actual root prototype is ID `2`, whose table is `282`; table 282 is a small dispatch/closure table that references tables 284–291 and is not itself a readable source body.
+- Table 500 is a shared runtime/library table referenced by 27 other table entries; it contains Luraph/runtime bootstrap references including `loadstring`, `identifyexecutor`, `getfenv`, `setfenv`, `debug`, and `buffer`, alongside Roblox API/class names.
+- More importantly, table 115 is referenced by table 113 and contains a mixed set of payload constants: `HttpService`, `RequestAsync`, `GetAsync`, `PostAsync`, `identifyexecutor`, `workspace`, `RunService`, `Path2D`, `Instance`, `Folder`, `ScreenGui`, `Frame`, `Vector2`, `Vector3`, `CFrame`, `Enum`, and other APIs. This is stronger evidence that these names are in the protected program's constant pool, but still does not prove which branches invoke them.
+- Table 603, referenced by table 452, also contains `identifyexecutor`. The actual root prototype is ID `2`, whose table is `282`; table 282 is a small dispatch/closure table that references tables 284–291 and is not itself a readable source body.
 
 Interpretation: this proves the protected VM/bootstrap has references to these capabilities and Roblox APIs, but does not prove that the payload invokes every one of them, performs a network request, or sends telemetry. The table values include unresolved table/prototype references and encoded numeric arrays; the JSON is intermediate devirtualizer state, not recovered Lua source.
 
