@@ -91,8 +91,9 @@ jobs:
       - name: Patch the pinned deobfuscator for nested-root diagnostics
         run: |
           DRIVER=".work/deobfuscator/Deobfuscator/deobf/obfuscators/luraph_v14_8/driver.py"
-          python3 tools/patch_luraph_root_scan.py --driver "$DRIVER"
-          python3 -m py_compile "$DRIVER"
+          LUASYM=".work/deobfuscator/Deobfuscator/deobf/luasym.py"
+          python3 tools/patch_luraph_root_scan.py --driver "$DRIVER" --luasym "$LUASYM"
+          python3 -m py_compile "$DRIVER" "$LUASYM"
 
       - name: Decode and statically inventory the LPH payload
         run: |
