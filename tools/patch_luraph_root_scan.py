@@ -86,6 +86,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--driver", required=True, type=Path)
     parser.add_argument("--luasym", required=True, type=Path)
+    parser.add_argument("--envlog", required=True, type=Path)
     args = parser.parse_args()
 
     driver = args.driver.read_text(encoding="utf-8")
@@ -117,7 +118,16 @@ def main() -> int:
     compile(luasym, str(args.luasym), "exec")
     args.luasym.write_text(luasym, encoding="utf-8", newline="\n")
 
-    print("Patched nested-root diagnostics and symbolic numeric-for bound reporting.")
+    # Capture the complete source argument for short intercepted loadstring calls.
+    # The stock harness logs only the first 200 characters; that hid the observed
+    # 2,438-byte secondary chunk.
+    envlog = args.envlog.read_text(encoding="utf-8")
+    old_loadstring = '\\tcomment("loadstring() of " .. #src .. " bytes: " .. quote(R.sub(src, 1, 200)))'
+    new_loadstring = '\\tcomment("loadstring() of " .. #src .. " bytes: " .. quote(#src <= 16384 and src or R.sub(src, 1, 200)))'
+    envlog = replace_once(envlog, old_loadstring, new_loadstring, "full short-loadstring capture")
+    args.envlog.write_text(envlog, encoding="utf-8", newline="\\n")
+
+    print("Patched nested-root, symbolic-loop, and short-loadstring diagnostics.")
     return 0
 
 
