@@ -191,8 +191,20 @@ def decode_ascii85(data: bytes, mapping: dict[int, int]) -> bytes:
     return bytes(out)
 
 
+def restore_cv_order(values: list[bytes]) -> list[bytes]:
+    # The source reverses CV[1..4288], then reverses CV[1..3989] and
+    # CV[3990..4288]. Reproduce those swaps exactly (Lua arrays are 1-based).
+    if len(values) != 4288:
+        raise ValueError(f"expected 4288 CV entries, found {len(values)}")
+    restored = list(reversed(values))
+    restored[0:3989] = reversed(restored[0:3989])
+    restored[3989:4288] = reversed(restored[3989:4288])
+    return restored
+
+
 def decode_cv(values: list[bytes], ascii85_map: dict[int, int],
               b64_map: dict[int, int]) -> list[bytes]:
+    values = restore_cv_order(values)
     decoded: list[bytes] = []
     for value in values:
         if value.startswith(b"a"):
