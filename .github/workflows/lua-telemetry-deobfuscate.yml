@@ -165,6 +165,9 @@ jobs:
               raise SystemExit(f"Expected 4829 decoded references, got {report['decoded_string_references']}")
           if report["output_bytes"] >= report["source_bytes"]:
               raise SystemExit("Decoded output did not shrink; refusing a false success")
+          expected_sha256 = "05de7ed9a8a67f74bc2482e0d6e575e4762a9a2179605458b459c9f82927678b"
+          if report["output_bytes"] != 187395 or report["output_sha256"] != expected_sha256:
+              raise SystemExit("Decoded AutoFarm output does not match the reviewed static decode.")
           counts = report["api_and_loop_token_counts"]
           for name, expected in {"RunService": 2, "Heartbeat": 2, "Stepped": 1}.items():
               if counts.get(name) != expected:
@@ -245,3 +248,4 @@ jobs:
           path: _analysis-output/
           if-no-files-found: warn
           retention-days: 1
+          include-hidden-files: true
