@@ -92,6 +92,23 @@ def main() -> int:
     driver = replace_once(driver, OLD_ROOTS, NEW_ROOTS, "nested-root ranking")
     driver = replace_once(driver, ROOT_ANCHOR, ROOT_REPLACEMENT, "root diagnostics")
     driver = replace_once(driver, SKIP_ANCHOR, SKIP_REPLACEMENT, "root skip diagnostics")
+
+    # Upstream _set_dump_root() passes the two-character string "\\n" as
+    # Path.write_text(newline=...), which is not an allowed newline value.
+    # It catches that ValueError and silently reports that no alternate root
+    # can be selected. Omit the optional newline argument (default=None).
+    lines = driver.splitlines()
+    write_hits = [i for i, line in enumerate(lines)
+                  if "Path(ppath).write_text(json.dumps(data" in line]
+    if len(write_hits) != 1:
+        raise SystemExit("Expected one _set_dump_root write_text call; refusing ambiguous fix.")
+    wi = write_hits[0]
+    if "newline=" in lines[wi]:
+        lines[wi] = '        Path(ppath).write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")'
+    elif "encoding=\"utf-8\")" not in lines[wi]:
+        raise SystemExit("Unexpected _set_dump_root write_text form; refusing patch.")
+    driver = "\n".join(lines) + "\n"
+
     compile(driver, str(args.driver), "exec")
     args.driver.write_text(driver, encoding="utf-8", newline="\n")
 
