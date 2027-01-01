@@ -103,9 +103,11 @@ Interpretation: this proves the protected VM/bootstrap has references to these c
 
 The log confirms why the run is still not a full devirtualization: the first pass walked one function and left 3 unlifted blocks; the later pass reported 36 functions and 11 unlifted blocks, with zero lazy-constant requests and zero buffer patches. It then refused to emit static source because the selected root was still Luraph VM/bootstrap scaffolding. The final CLI failure is an `OSError: [Errno 9] Bad file descriptor`.
 
-The fake-environment trace separately records a `task.delay(375, ...)` call. Treat this as a captured scheduled call in the harness, not proof of a 375-second loop or a source-level delay in the unknown payload: the trace is incomplete and the devirtualized callback was not recovered.
+The fake-environment trace separately records a `task.delay(375, ...)` call. The harness's `task.delay` shim creates a coroutine and defers it until after the main chunk; at flush time it executes the callback only if `coroutine.status(thread) == "suspended"`. In this trace that condition failed and the harness emitted `cancelled before it ran`. No `task.cancel(...)` statement appears in the trace, so the exact reason the thread was no longer suspended is unknown (it may have been closed or resumed by the protected code). This is one captured deferred callback, not evidence of a 375-second loop. The callback itself was not recovered.
 
 Run 6 artifact: [downloadable GitHub Actions artifact](https://github.com/DreamingbullyYT/mrew/actions/runs/53145982833). The artifact expires after one day; the extracted intermediate JSON is described here so the findings remain in the repository.
+
+The trace also records two empty `task.spawn` callback bodies. Together with the one deferred callback, these are the scheduler calls observed on this path; the trace does not show a repeating `task.wait` or Heartbeat loop in the telemetry sample. Since only 45 statements were captured and zero lazy constants were decoded, this is a limit of the observed path, not proof that no other path contains a loop.
 
 ## 8. Prototype graph and alternate-root investigation
 
