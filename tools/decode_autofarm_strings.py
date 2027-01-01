@@ -19,7 +19,7 @@ from pathlib import Path
 PREFIX = "local CV={"
 TABLE_END = "}for i,v in ipairs({{1;4288}"
 STRING_CALL = re.compile(
-    r"YV\s*\[\s*VV\s*\(\s*sV\s*\(\s*(\d+)\s*\)\s*,\s*(\d+)\s*\)\s*\)\s*\]"
+    r"YV\s*\[\s*VV\s*\(\s*sV\s*\(\s*(\d+)\s*\)\s*,\s*(\d+)\s*\)\s*\]"
 )
 
 
@@ -298,7 +298,20 @@ def decode_source(source: str):
             decoded_by_pair[pair] = decode_vv(get_sv(cv, table_index), key)
         return lua_literal(decoded_by_pair[pair])
 
+    matched_calls = len(STRING_CALL.findall(source))
     output = STRING_CALL.sub(replace, source)
+    if matched_calls == 0:
+        raise ValueError("no encoded YV[VV(sV(...), key)] string calls were found")
+    if len(decoded_by_pair) != matched_calls:
+        raise ValueError(
+            f"decoded {len(decoded_by_pair)} unique calls, but found {matched_calls} call sites"
+        )
+    if len(decoded_by_pair) < 4000:
+        raise ValueError(
+            f"only {len(decoded_by_pair)} references decoded; expected at least 4000"
+        )
+    if output == source:
+        raise ValueError("decoder produced unchanged output; refusing false success")
     return cv, decoded_by_pair, output
 
 
@@ -345,6 +358,7 @@ def main() -> int:
         "cv_entries": len(cv),
         "decoded_string_references": len(decoded),
         "unique_decoded_values": len(set(decoded.values())),
+        "minimum_reference_guard": 4000,
         "output_bytes": len(output.encode("latin-1")),
         "output_sha256": hashlib.sha256(output.encode("latin-1")).hexdigest(),
         "api_and_loop_token_counts": counts,
