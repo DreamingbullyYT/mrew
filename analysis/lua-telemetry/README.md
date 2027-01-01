@@ -30,3 +30,11 @@ See [initial-static-scan.md](initial-static-scan.md) for the first structural in
 ## Safety / handling
 
 Treat the payload as untrusted. Do not execute it just to inspect it. Keep findings evidence-based: distinguish recovered behavior from hypotheses, and retain offsets or excerpts for important findings.
+
+## Current extraction progress
+
+- [Initial static scan](initial-static-scan.md)
+- [Decoded LPH buffer and string inventory findings](decoded-payload.md)
+- Reproducible decoder: `tools/decode_luraph_v14_8_payload.py`
+
+The embedded `LPH%` block has been decoded into a 67,036-byte buffer. This is one layer removed; the original Lua behavior has not yet been recovered. The dedicated v14.8 trace/devirtualization stage is the next step.
