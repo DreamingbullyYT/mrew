@@ -119,5 +119,7 @@ A closer graph walk of the run 6 JSON clarifies the relationship between the two
 
 The runtime markers identify prototype 2 as the immediate child of prototype 1 (`1:1,2:2`), so prototype 2 is not an arbitrary selection. However, the trace also contains deeper nested frames, including prototype 27. The next workflow run now adds those deeper frame IDs to the alternate-root list only when the primary lift is rejected as scaffolding. This will test whether a nested VM function can be lifted independently; even a clean nested function would be a fragment, not proof that it is the entire payload.
 
+The run 6 fake-environment trace gives one more concrete limit: it recorded `game:GetService("HttpService")`, then a `DescendantAdded` connection on that service which was immediately disconnected; it later did the same kind of probe on `RunService`. The 45-statement trace contains no executed `RequestAsync`, `GetAsync`, or `PostAsync` call. This means no HTTP request was observed on the path the harness reached, not that every possible payload branch is free of network activity.
+
 No HTTP behavior has been confirmed from the telemetry payload so far. The earlier conclusion remains: the separate AutoFarm script contains the strongest confirmed explanation for bomb-count-dependent lag; the telemetry payload is still only partially reconstructed.
 
