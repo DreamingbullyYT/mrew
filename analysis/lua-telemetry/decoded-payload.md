@@ -191,3 +191,20 @@ Root 27 still wins the alternate-root scan (score 178 to 3), with 2 lifted funct
 
 The pinned devirtualizer's `SharedFn` implementation documents this case as a VM closure obtained from the Luraph VM object. Script code cannot directly reach that object, so the lifter deliberately emits a named stub rather than recursively expanding the Luraph runtime. The generated stub returns `nil`, which is why the numeric loop bounds cannot be evaluated safely. The next probe adds the internal LPH function ID, proto tag, and variable-argument tail producer to determine whether the dump contains any stronger reference to the helper. No loop bounds are guessed.
 
+## 14. Run 26: isolated lazy decoder lift (proto 37)
+
+The workflow's separate lazy-root probe found the lazy-array `mtf` closure in 12 tables. Each record points to `lfid=1` with `pf.t=82`; `pid_of_table[82]=37`. The probe temporarily selects proto 37, lifts it to a separate file, then restores the selected main root. It does not replace the main output.
+
+Result from run 26 (Actions run `53334903336`):
+- Auxiliary file: `lazy-root-proto-37.luau`, **2,612 bytes**.
+- 1 function lifted, 0 unresolved blocks, 0 new constant requests.
+- The lift shows the lazy decoder's general table/loop machinery, but it still calls `luraph_runtime2(9, 9, caller_frame)`. That is another generated `SharedFn` stub, so the function is not self-contained and cannot be used to decode the remaining protected constants on its own.
+- The main root remains proto 27, score 178 to 3, with 2 lifted functions, 1 unresolved block and 0 new constant requests. Its unresolved upper bounds are still produced by `luraph_runtime1`; in this run the underlying unnamed closure ID is **157** (it was 156 in run 23, because the harness assigned one additional function ID).
+
+This confirms that proto 37 is the lazy-table `__index` decoder, not the unresolved runtime helper from the main root. These functions must not be conflated: the current run's mtf decoder is `lfid=1` with a proto tag, while the helper that blocks the loop bounds is `lfid=157` with no proto tag or captured AST body. The separate proto37 lift is useful structural evidence, but it does not recover the encrypted function loader or the telemetry application code.
+
+## 15. Run 27: source-metadata probe for opaque helper closures
+
+The next diagnostic changes only the disposable trace harness's prototype serializer. For anonymous closure IDs 150–160 it records `debug.info(fn, "sln")` (source, line, name) and argument-count metadata. It does not call those functions, inspect their upvalues, or change their return values. This targets the current `lfid=157` helper and its adjacent runtime closure IDs, so we can determine whether they originate from the captured script, the Luraph VM constructor, or the harness itself.
+
+The probe is metadata-only. A source location pointing at a loader/runtime function would explain why the devirtualizer has no AST body for `lfid=157`; it would not itself establish that the function performs a network request or telemetry upload.
