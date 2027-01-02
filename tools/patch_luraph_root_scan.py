@@ -66,9 +66,17 @@ SKIP_REPLACEMENT = """                    if pid == current_root:
                         continue
 """
  
-LAZY_ROOT_ANCHOR = """            new = reqs - requested
+LAZY_ROOT_ANCHOR = """                if best[0] < base_score:
+                    print("[*] selected alternate payload root #%s (score %d -> %d)"
+                          % (chosen_root, base_score, best[0]), file=sys.stderr)
+
+            new = reqs - requested
 """
-LAZY_ROOT_REPLACEMENT = """            if os.environ.get("DEVIRT_LAZY_ROOT_PROBE"):
+LAZY_ROOT_REPLACEMENT = """                if best[0] < base_score:
+                    print("[*] selected alternate payload root #%s (score %d -> %d)"
+                          % (chosen_root, base_score, best[0]), file=sys.stderr)
+
+            if os.environ.get("DEVIRT_LAZY_ROOT_PROBE"):
                 # Lazy-table mtf closures are distinct from the VM runtime
                 # helper that produced the symbolic loop bounds. Probe them
                 # independently and save their lift separately; never let a
