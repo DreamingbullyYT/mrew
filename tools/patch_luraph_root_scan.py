@@ -83,6 +83,46 @@ SYM_NEW = '''                def short_bound(value):
                         for child in value:
                             collect_temp_refs(child, found, depth + 1)
 
+                def describe_call(statement):
+                    fn = statement.fn
+                    opaque = getattr(fn, "fn", None)
+                    if opaque is not None and hasattr(opaque, "lfid"):
+                        fn_desc = "global=%s opaque_lfid=%s pf_tid=%s has_node=%s" % (
+                            getattr(fn, "name", type(fn).__name__),
+                            getattr(opaque, "lfid", None),
+                            getattr(opaque, "pf_tid", None),
+                            getattr(opaque, "node", None) is not None,
+                        )
+                    else:
+                        fn_desc = repr(fn)
+                    args_obj = getattr(statement, "args", None)
+                    arg_items = getattr(args_obj, "items", ())
+                    arg_tail = getattr(args_obj, "tail", None)
+                    args_text = ", ".join(repr(item) for item in arg_items)
+                    if arg_tail is not None:
+                        tail_t = getattr(arg_tail, "t", None)
+                        tail_start = getattr(arg_tail, "start", None)
+                        tail_desc = "%s(t=%r,start=%r)" % (type(arg_tail).__name__, tail_t, tail_start)
+                        args_text += (", " if args_text else "") + "tail=" + tail_desc
+                        if tail_t is not None:
+                            for prior in reversed(self.L.out):
+                                if getattr(prior, "t", None) == tail_t and hasattr(prior, "fn"):
+                                    args_text += "; tail-producer=" + describe_call_shallow(prior)
+                                    break
+                    return "%s(%s)" % (fn_desc, args_text)
+
+                def describe_call_shallow(statement):
+                    fn = statement.fn
+                    opaque = getattr(fn, "fn", None)
+                    if opaque is not None and hasattr(opaque, "lfid"):
+                        return "global=%s opaque_lfid=%s pf_tid=%s has_node=%s" % (
+                            getattr(fn, "name", type(fn).__name__),
+                            getattr(opaque, "lfid", None),
+                            getattr(opaque, "pf_tid", None),
+                            getattr(opaque, "node", None) is not None,
+                        )
+                    return repr(fn)
+
                 details = []
                 temp_refs = {}
                 collect_temp_refs(b, temp_refs)
@@ -95,13 +135,7 @@ SYM_NEW = '''                def short_bound(value):
                     if producer is None:
                         details.append("producer[%s]=not-present-in-current-output" % (ref.t,))
                     else:
-                        args_obj = getattr(producer, "args", None)
-                        arg_items = getattr(args_obj, "items", ())
-                        arg_tail = getattr(args_obj, "tail", None)
-                        args_text = ", ".join(repr(item) for item in arg_items)
-                        if arg_tail is not None:
-                            args_text += (", " if args_text else "") + "tail=" + repr(arg_tail)
-                        details.append("producer[%s]=%s(%s)" % (ref.t, repr(producer.fn), args_text))
+                        details.append("producer[%s]=%s" % (ref.t, describe_call(producer)))
                 suffix = ("; " + "; ".join(details)) if details else ""
                 raise Unsupported("numeric for with symbolic bounds: from=%s; to=%s; step=%s%s"
                                   % (short_bound(a), short_bound(b), short_bound(c), suffix))'''
