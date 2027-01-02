@@ -174,6 +174,37 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           exit "$rc"
 
+      - name: Independent static lifts of captured Luraph protos
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          source="samples/lua/rscripts-telemetry/deduplicated.lua"
+          protos="samples/lua/rscripts-telemetry/.deduplicated.luraph_v14_8_work/deduplicated.protos.json"
+          devirt=".work/deobfuscator/Deobfuscator/deobf/obfuscators/luraph_v14_8/devirt.py"
+          out="_analysis-output/proto-lifts"
+          mkdir -p "$out"
+          if [ ! -s "$protos" ]; then
+            echo "Prototype dump missing or empty: $protos" | tee "$out/status.txt"
+            exit 0
+          fi
+          for pid in 1 2 27 37 39; do
+            echo "Lifting captured proto $pid"
+            timeout 45s python3 "$devirt" "$source" "$protos" --lift "$pid" \
+              > "$out/proto-$pid.luau" 2> "$out/proto-$pid.log"
+            rc=$?
+            printf '%s\n' "$rc" > "$out/proto-$pid.exit-code.txt"
+            printf 'proto %s: exit=%s bytes=%s\n' "$pid" "$rc" "$(wc -c < "$out/proto-$pid.luau")" \
+              | tee -a "$out/status.txt"
+          done
+          {
+            echo "## Independent Luraph proto lifts"
+            echo "Static-only lifts of protos 1, 2, 27, 37, and 39 were attempted from the captured JSON dump."
+            echo "Each output is separate; none replaces the main devirtualized output."
+            cat "$out/status.txt"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
       - name: Download and verify the separate AutoFarm script
         run: |
           mkdir -p _analysis-output/autofarm
