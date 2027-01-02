@@ -183,3 +183,11 @@ The run 21 `deduplicated.protos.json` confirms the table relationships with the 
 
 Proto 27's captured values and child-prototype map are consistent with the temporary event-availability probe path rather than a complete telemetry implementation. The trace records six `DescendantAdded` listeners (on game, workspace, temporary folders, HttpService, and RunService); each callback body is empty and each connection is immediately disconnected. This explains why root 27 can be lifted with a low scaffolding score while still yielding only a small fragment: it is a nested probe callback/function, not a clean top-level program root.
 
+## 13. Run 22: common producer for unresolved VM bounds
+
+The enhanced `luasym` diagnostic in run 22 found the producer of all three unresolved numeric-for upper bounds in root proto 2. Each `TempVal` is the result of a call through the same generated stub name, `luraph_runtime1` (an internal `SharedFn` wrapping a dump-only `OpaqueFn`). This is no longer three unrelated missing values: they share one unavailable Luraph runtime helper.
+
+Root 27 still wins the alternate-root scan (score 178 to 3), with 2 lifted functions, 1 unresolved block, 0 unstructured jumps, and 0 new constant requests. Its remaining error is also a `TempVal` produced by `luraph_runtime1`. The output still has a partial dispatcher and no recovered telemetry HTTP call sites.
+
+The pinned devirtualizer's `SharedFn` implementation documents this case as a VM closure obtained from the Luraph VM object. Script code cannot directly reach that object, so the lifter deliberately emits a named stub rather than recursively expanding the Luraph runtime. The generated stub returns `nil`, which is why the numeric loop bounds cannot be evaluated safely. The next probe adds the internal LPH function ID, proto tag, and variable-argument tail producer to determine whether the dump contains any stronger reference to the helper. No loop bounds are guessed.
+
