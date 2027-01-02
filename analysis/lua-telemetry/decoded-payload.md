@@ -208,3 +208,18 @@ This confirms that proto 37 is the lazy-table `__index` decoder, not the unresol
 The next diagnostic changes only the disposable trace harness's prototype serializer. For anonymous closure IDs 150–160 it records `debug.info(fn, "sln")` (source, line, name) and argument-count metadata. It does not call those functions, inspect their upvalues, or change their return values. This targets the current `lfid=157` helper and its adjacent runtime closure IDs, so we can determine whether they originate from the captured script, the Luraph VM constructor, or the harness itself.
 
 The probe is metadata-only. A source location pointing at a loader/runtime function would explain why the devirtualizer has no AST body for `lfid=157`; it would not itself establish that the function performs a network request or telemetry upload.
+
+## 16. Run 29: source metadata for the opaque runtime helper
+
+Run 29 (Actions run `53336699702`) successfully applied the metadata-only `LFDBG` probe. The serializer now reports source/line/name and fixed-argument/vararg metadata for anonymous function IDs 150–160. The output shows:
+
+- `lfid157` — source `Script`, line 4, no debug name, 0 fixed parameters, `isvararg=true`.
+- `lfid158` — source `Script`, line 4, no debug name, 2 fixed parameters, `isvararg=false`.
+- `lfid150–156`, `lfid159` — same source and line, anonymous, 0 fixed parameters, not variadic.
+- The serializer reports these IDs more than once because the function inventory is revisited while traversing shared environment tables.
+
+This confirms that the hidden helper behind `luraph_runtime1` is a function originating from the protected `Script` chunk, not a function defined in the fake harness. It is an anonymous, variadic closure created in the protected chunk at source line 4. That narrows provenance, but it does not recover the function body or prove what its arguments mean. The devirtualizer still has no proto tag or AST for this closure (`pf_tid=None`, `has_node=False`) and still leaves one symbolic VM block. Metadata-only inspection did not invoke the helper or inspect its upvalues.
+
+The run otherwise matches previous attempts: proto 27 selected (score 178 to 3), 2 lifted functions, 1 unresolved block; proto 37's isolated lazy decoder still lifts to 2,612 bytes but calls the separate `luraph_runtime2` stub. The trace remains 45 statements, 0.22 seconds, and has no observed HTTP request call.
+
+The next diagnostic is independent static lifting of selected captured protos (bootstrap/root and nested callback/decoder candidates) from the preserved JSON dump. This can reveal more of the bootstrap path than relying solely on the automatically selected root; each result will be written separately and will not replace the main output.
