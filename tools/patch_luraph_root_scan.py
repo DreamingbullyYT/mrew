@@ -131,8 +131,41 @@ def main() -> int:
     li = hits[0]
     if old_loadstring in lines[li]:
         lines[li] = lines[li].replace(old_loadstring, new_loadstring, 1)
-    envlog = "\n".join(lines) + "\n"
-    args.envlog.write_text(envlog, encoding="utf-8", newline="\n")
+    envlog = "\\n".join(lines) + "\\n"
+
+    # For this exact short wrapper only, log the function identity passed to
+    # the compiled factory. Do not call/capture that function or inspect its
+    # upvalues; only read its debug source/name metadata.
+    hook_old = '\\tR.setfenv(f, ENV)\\n\\tcomment("loadstring() of "'
+    hook_new = """\\tR.setfenv(f, ENV)
+    if R.type(src) == "string" and #src == 2438 then
+        local original = f
+        f = function(...)
+            local parts = {}
+            local argc = R.select("#", ...)
+            for i = 1, argc do
+                local value = R.select(i, ...)
+                local kind = R.type(value)
+                if kind == "function" then
+                    local ok, source, line, name = R.pcall(debug.info, value, "sln")
+                    parts[i] = R.fmt("arg%d=function fid=%s source=%s line=%s name=%s",
+                        i, R.tostring(FUNCS[value]), R.tostring(source),
+                        R.tostring(line), R.tostring(name))
+                elseif isP(value) then
+                    local info = INFO[value]
+                    parts[i] = R.fmt("arg%d=proxy kind=%s name=%s hint=%s",
+                        i, R.tostring(info.kind), R.tostring(info.name), R.tostring(info.hint))
+                else
+                    parts[i] = R.fmt("arg%d=%s", i, kind)
+                end
+            end
+            comment("loadstring#2438 factory called argc=" .. argc .. ": " .. R.concat(parts, ", "))
+            return original(...)
+        end
+    end
+    \\tcomment("loadstring() of "'
+    envlog = replace_once(envlog, hook_old, hook_new, "short-loadstring factory argument probe")
+    args.envlog.write_text(envlog, encoding="utf-8", newline="\\n")
 
     print("Patched nested-root, symbolic-loop, and short-loadstring diagnostics.")
     return 0
