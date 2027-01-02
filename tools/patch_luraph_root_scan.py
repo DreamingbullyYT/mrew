@@ -299,6 +299,20 @@ def main() -> int:
     end
 \tcomment("loadstring() of "'''
     envlog = replace_once(envlog, hook_old, hook_new, "short-loadstring factory argument probe")
+
+    # Record source metadata for the unnamed VM/runtime closures clustered
+    # around the SharedFn IDs seen in the captured __venv2 table. Metadata only:
+    # never call these closures and never inspect their upvalues.
+    old_lf_debug = '''\t\t\t\tif CFG.lf_debug:
+\t\t\t\t\tlocal na, va = debug.info(v, "a")
+\t\t\t\t\tR.print("LFDBG", fids[v], debug.info(v, "l"), na, va, debug.info(v, "n"))
+'''
+    new_lf_debug = '''\t\t\t\tif CFG.lf_debug or (fids[v] >= 150 and fids[v] <= 160):
+\t\t\t\t\tlocal na, va = debug.info(v, "a")
+\t\t\t\t\tlocal source, line, name = debug.info(v, "sln")
+\t\t\t\t\tR.print("LFDBG", fids[v], source, line, name, na, va)
+'''
+    envlog = replace_once(envlog, old_lf_debug, new_lf_debug, "anonymous Luraph helper source metadata")
     args.envlog.write_text(envlog, encoding="utf-8", newline="\n")
 
     print("Patched nested-root, symbolic-loop, and short-loadstring diagnostics.")
