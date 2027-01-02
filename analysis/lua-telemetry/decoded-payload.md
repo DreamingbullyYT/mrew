@@ -159,3 +159,15 @@ Run 16 otherwise matches run 13: the alternate root 27 is selected (score 178 to
 
 The full run 16 trace file grows from 566 bytes to 2,890 bytes because the previous preview is now complete. It still records 45 statements in 0.23 seconds and the same fake-environment probes; no new recurring scheduler callback or HTTP request appears. The trailing trace line `removed at so its gonna be shit osrry!` appears outside the intercepted chunk and is retained as an unexplained output string, not interpreted as executable source.
 
+## 11. Run 21: trace-only wrapper invocation probe
+
+Run 21 (Actions run `53332057500`) added a narrowly scoped wrapper around the compiled function returned by the exact 2,438-byte `loadstring` source. The wrapper only records the number/type of arguments and `debug.info` source/line/name metadata for function arguments, then forwards the same arguments/returns to the original compiled chunk. It does not invoke `MsHemI` separately, inspect upvalues, or capture the function body.
+
+The trace-only output confirms:
+- The complete 2,438-byte LPH_NO_UPVALUES wrapper source was compiled and logged.
+- There is **no** `loadstring#2438 factory called` record. The compiled wrapper's invocation was therefore not observed on this 45-statement path; no `MsHemI` argument identity was recovered.
+- The trace remains the same set of temporary Path2D and DescendantAdded compatibility probes, with the six DescendantAdded listeners immediately disconnected.
+- Trace-only mode still ends in `OSError: [Errno 9] Bad file descriptor` when the CLI prints the output path after writing the trace. The trace file itself is saved and valid despite exit code 1.
+
+This strengthens the interpretation that the 2,438-byte chunk is a generated compatibility wrapper and that the observed path does not reach the protected function it is intended to wrap. It does not establish whether other branches invoke it.
+
