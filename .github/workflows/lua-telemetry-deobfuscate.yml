@@ -110,7 +110,7 @@ jobs:
         run: |
           set +e
           mkdir -p _analysis-output "$RUNNER_TEMP/luraph-home"
-          HOME="$RUNNER_TEMP/luraph-home" TMPDIR="$RUNNER_TEMP" PYTHONUNBUFFERED=1 DEVIRT_DEBUG=1 DEVIRT_ERRS=1 \
+          HOME="$RUNNER_TEMP/luraph-home" TMPDIR="$RUNNER_TEMP" PYTHONUNBUFFERED=1 DEVIRT_DEBUG=1 DEVIRT_ERRS=1 DEVIRT_LAZY_ROOT_PROBE=1 \
             python3 .work/deobfuscator/Deobfuscator/deobf/cli.py \
               samples/lua/rscripts-telemetry/deduplicated.lua \
               --engine 14.8 \
