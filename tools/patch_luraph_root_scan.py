@@ -65,6 +65,64 @@ SKIP_REPLACEMENT = """                    if pid == current_root:
                                   % (pid, ppath), file=sys.stderr)
                         continue
 """
+ 
+LAZY_ROOT_ANCHOR = """            new = reqs - requested
+"""
+LAZY_ROOT_REPLACEMENT = """            if os.environ.get("DEVIRT_LAZY_ROOT_PROBE"):
+                # Lazy-table mtf closures are distinct from the VM runtime
+                # helper that produced the symbolic loop bounds. Probe them
+                # independently and save their lift separately; never let a
+                # decoder/helper root replace the selected script root.
+                _, selected_root = _dump_root_candidates(ppath)
+                try:
+                    dump_data = _json_loads_loose(Path(ppath).read_text(
+                        encoding="utf-8", errors="replace"))
+                    lazy_roots = []
+                    pid_map = dump_data.get("pid_of_table", {})
+                    proto_map = dump_data.get("protos", {})
+                    for table in dump_data.get("tables", {}).values():
+                        mtf = table.get("mtf") or {}
+                        pf = mtf.get("pf") or {}
+                        tid = pf.get("t")
+                        pid = pid_map.get(str(tid)) if tid is not None else None
+                        try:
+                            pid = int(pid) if pid is not None else None
+                        except (TypeError, ValueError):
+                            pid = None
+                        if pid is not None and str(pid) in proto_map and pid not in lazy_roots:
+                            lazy_roots.append(pid)
+                    for pid in lazy_roots[:2]:
+                        if pid == selected_root:
+                            continue
+                        if not _set_dump_root(ppath, pid):
+                            print("[*] lazy decoder root #%d unavailable" % pid, file=sys.stderr)
+                            continue
+                        at0 = time.time()
+                        try:
+                            ltext, lstats, lreqs, lbufs = devirt.run_big_stack(
+                                devirt.lift_program, job.source_path, ppath, chunk_paths, None)
+                            lraw = ltext or ""
+                            lclean = _strip_v14_probe_suite(lraw)
+                            if lclean.strip():
+                                ltext = lclean
+                            out_path = Path(dpath).with_name("lazy-root-proto-%d.luau" % pid)
+                            if ltext:
+                                out_path.write_text(ltext, encoding="utf-8")
+                            print("[*] lazy decoder root #%d: %d bytes, %d function(s), %d unlifted block(s), %d new request(s), saved=%s (%.1fs)"
+                                  % (pid, len(ltext or ""), lstats.get("functions", 0),
+                                     lstats.get("errors", 0), len(lreqs - requested),
+                                     str(out_path) if ltext else "no-source", time.time() - at0),
+                                  file=sys.stderr)
+                        except Exception as ex:
+                            print("[*] lazy decoder root #%d rejected: %s" % (pid, ex), file=sys.stderr)
+                except Exception as ex:
+                    print("[*] lazy decoder root probe unavailable: %s" % ex, file=sys.stderr)
+                finally:
+                    if selected_root is not None:
+                        _set_dump_root(ppath, selected_root)
+
+            new = reqs - requested
+"""
 
 SYM_OLD = '                raise Unsupported("numeric for with symbolic bounds")'
 SYM_NEW = '''                def short_bound(value):
@@ -160,6 +218,7 @@ def main() -> int:
     driver = replace_once(driver, OLD_ROOTS, NEW_ROOTS, "nested-root ranking")
     driver = replace_once(driver, ROOT_ANCHOR, ROOT_REPLACEMENT, "root diagnostics")
     driver = replace_once(driver, SKIP_ANCHOR, SKIP_REPLACEMENT, "root skip diagnostics")
+    driver = replace_once(driver, LAZY_ROOT_ANCHOR, LAZY_ROOT_REPLACEMENT, "lazy decoder root probe")
 
     # Upstream _set_dump_root() passes the two-character string "\\n" as
     # Path.write_text(newline=...), which is not an allowed newline value.
