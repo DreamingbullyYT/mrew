@@ -131,13 +131,13 @@ def main() -> int:
     li = hits[0]
     if old_loadstring in lines[li]:
         lines[li] = lines[li].replace(old_loadstring, new_loadstring, 1)
-    envlog = "\\n".join(lines) + "\\n"
+    envlog = "\n".join(lines) + "\n"
 
     # For this exact short wrapper only, log the function identity passed to
     # the compiled factory. Do not call/capture that function or inspect its
     # upvalues; only read its debug source/name metadata.
-    hook_old = '\\tR.setfenv(f, ENV)\\n\\tcomment("loadstring() of "'
-    hook_new = """\\tR.setfenv(f, ENV)
+    hook_old = '\tR.setfenv(f, ENV)\n\tcomment("loadstring() of "'
+    hook_new = """\tR.setfenv(f, ENV)
     if R.type(src) == "string" and #src == 2438 then
         local original = f
         f = function(...)
@@ -163,9 +163,9 @@ def main() -> int:
             return original(...)
         end
     end
-    \\tcomment("loadstring() of "'
+\tcomment("loadstring() of "'
     envlog = replace_once(envlog, hook_old, hook_new, "short-loadstring factory argument probe")
-    args.envlog.write_text(envlog, encoding="utf-8", newline="\\n")
+    args.envlog.write_text(envlog, encoding="utf-8", newline="\n")
 
     print("Patched nested-root, symbolic-loop, and short-loadstring diagnostics.")
     return 0
