@@ -309,7 +309,7 @@ def main() -> int:
     lines = envlog.splitlines()
     matches = []
     for i in range(len(lines) - 3):
-        if (lines[i].strip() == "if CFG.lf_debug:"
+        if (lines[i].strip() == "if CFG.lf_debug then"
                 and lines[i + 1].strip() == 'local na, va = debug.info(v, "a")'
                 and lines[i + 2].strip() == 'R.print("LFDBG", fids[v], debug.info(v, "l"), na, va, debug.info(v, "n"))'
                 and lines[i + 3].strip() == "end"):
