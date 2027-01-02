@@ -303,16 +303,29 @@ def main() -> int:
     # Record source metadata for the unnamed VM/runtime closures clustered
     # around the SharedFn IDs seen in the captured __venv2 table. Metadata only:
     # never call these closures and never inspect their upvalues.
-    old_lf_debug = '''\t\t\t\tif CFG.lf_debug:
-\t\t\t\t\tlocal na, va = debug.info(v, "a")
-\t\t\t\t\tR.print("LFDBG", fids[v], debug.info(v, "l"), na, va, debug.info(v, "n"))
-'''
-    new_lf_debug = '''\t\t\t\tif CFG.lf_debug or (fids[v] >= 150 and fids[v] <= 160):
-\t\t\t\t\tlocal na, va = debug.info(v, "a")
-\t\t\t\t\tlocal source, line, name = debug.info(v, "sln")
-\t\t\t\t\tR.print("LFDBG", fids[v], source, line, name, na, va)
-'''
-    envlog = replace_once(envlog, old_lf_debug, new_lf_debug, "anonymous Luraph helper source metadata")
+    # Record source metadata for the unnamed VM/runtime closures clustered
+    # around the SharedFn IDs seen in the captured __venv2 table. Metadata only:
+    # never call these closures and never inspect their upvalues.
+    lines = envlog.splitlines()
+    matches = []
+    for i in range(len(lines) - 3):
+        if (lines[i].strip() == "if CFG.lf_debug:"
+                and lines[i + 1].strip() == 'local na, va = debug.info(v, "a")'
+                and lines[i + 2].strip() == 'R.print("LFDBG", fids[v], debug.info(v, "l"), na, va, debug.info(v, "n"))'
+                and lines[i + 3].strip() == "end"):
+            matches.append(i)
+    if len(matches) != 1:
+        raise SystemExit("Expected one LFDBG serializer block; found %d" % len(matches))
+    i = matches[0]
+    indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+    lines[i:i + 4] = [
+        indent + "if CFG.lf_debug or (fids[v] >= 150 and fids[v] <= 160) then",
+        indent + "\tlocal na, va = debug.info(v, \"a\")",
+        indent + "\tlocal source, line, name = debug.info(v, \"sln\")",
+        indent + "\tR.print(\"LFDBG\", fids[v], source, line, name, na, va)",
+        indent + "end",
+    ]
+    envlog = "\n".join(lines) + "\n"
     args.envlog.write_text(envlog, encoding="utf-8", newline="\n")
 
     print("Patched nested-root, symbolic-loop, and short-loadstring diagnostics.")
