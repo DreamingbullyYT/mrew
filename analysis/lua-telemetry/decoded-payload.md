@@ -109,6 +109,8 @@ Run 6 artifact: [downloadable GitHub Actions artifact](https://github.com/Dreami
 
 The trace also records two empty `task.spawn` callback bodies. Together with the one deferred callback, these are the scheduler calls observed on this path; the trace does not show a repeating `task.wait` or Heartbeat loop in the telemetry sample. Since only 45 statements were captured and zero lazy constants were decoded, this is a limit of the observed path, not proof that no other path contains a loop.
 
+The pinned harness source explains the deferred marker precisely: `task.delay(375, fn)` calls `captureFunction(fn, ..., due)`, which creates a suspended coroutine and places it in `DEFERRED`. At the end of the run, `runDeferred()` executes each stored callback only when `coroutine.status(thread) == "suspended"`; otherwise it emits `-- [envlog] cancelled before it ran`. The trace has no `task.cancel(...)` statement, so the marker does **not** prove that the script called the Roblox `task.cancel` API. It only establishes that the saved thread was no longer suspended when the harness flushed deferred callbacks; the trace does not identify which operation changed its state.
+
 ## 8. Prototype graph and alternate-root investigation
 
 A closer graph walk of the run 6 JSON clarifies the relationship between the two early prototypes:
