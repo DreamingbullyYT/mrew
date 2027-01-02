@@ -139,6 +139,41 @@ jobs:
           exit "$rc"
 
 
+      - name: Trace-only capture of the short-wrapper argument
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          trace_dir="_analysis-output/trace-only"
+          mkdir -p "$trace_dir" "$RUNNER_TEMP/luraph-trace-home"
+          cp samples/lua/rscripts-telemetry/deduplicated.lua "$trace_dir/deduplicated.lua"
+          HOME="$RUNNER_TEMP/luraph-trace-home" TMPDIR="$RUNNER_TEMP" PYTHONUNBUFFERED=1 \
+            python3 .work/deobfuscator/Deobfuscator/deobf/cli.py \
+              "$trace_dir/deduplicated.lua" \
+              --engine 14.8 \
+              --output "$GITHUB_WORKSPACE/$trace_dir/trace-only.lua" \
+              --timeout 90 \
+              --budget 30 \
+              --max-runs 12 \
+              --strings \
+              --raw \
+              --debug \
+              --keep-work \
+              --no-devirt \
+              > "$trace_dir/trace-only.log" 2>&1
+          rc=$?
+          printf '%s\n' "$rc" > "$trace_dir/exit-code.txt"
+          {
+            echo "## Trace-only short-wrapper argument probe"
+            if [ "$rc" -eq 0 ]; then
+              echo "- Result: trace completed without VM devirtualization."
+              echo "- Inspect the hidden trace-only work directory for the factory argument metadata."
+            else
+              echo "- Result: **failed (exit code $rc)**; inspect trace-only.log."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
+
       - name: Download and verify the separate AutoFarm script
         run: |
           mkdir -p _analysis-output/autofarm
