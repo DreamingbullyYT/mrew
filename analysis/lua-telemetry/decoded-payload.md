@@ -172,3 +172,14 @@ The trace-only output confirms:
 
 This strengthens the interpretation that the 2,438-byte chunk is a generated compatibility wrapper and that the observed path does not reach the protected function it is intended to wrap. It does not establish whether other branches invoke it.
 
+## 12. Run 21 prototype graph: root 27 is an event-probe child
+
+The run 21 `deduplicated.protos.json` confirms the table relationships with the current run's IDs (these IDs differ from earlier artifact runs):
+
+- Proto 2 owns `self` table 232 and `w` table 235. Entry `w[3708]` points to table 1.
+- Table 1 is the `self` table for proto 27; proto 27 is therefore a captured nested child of proto 2.
+- Proto 27's `w` table is table 4. Entry `w[281]` points to table 82.
+- Table 82 is the `self` table for proto 39. Proto 39 is therefore nested under proto 27, matching the empty callback bodies recorded for the `DescendantAdded` probes.
+
+Proto 27's captured values and child-prototype map are consistent with the temporary event-availability probe path rather than a complete telemetry implementation. The trace records six `DescendantAdded` listeners (on game, workspace, temporary folders, HttpService, and RunService); each callback body is empty and each connection is immediately disconnected. This explains why root 27 can be lifted with a low scaffolding score while still yielding only a small fragment: it is a nested probe callback/function, not a clean top-level program root.
+
