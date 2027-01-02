@@ -70,8 +70,41 @@ SYM_OLD = '                raise Unsupported("numeric for with symbolic bounds")
 SYM_NEW = '''                def short_bound(value):
                     text = repr(value)
                     return text if len(text) <= 180 else text[:177] + "..."
-                raise Unsupported("numeric for with symbolic bounds: from=%s; to=%s; step=%s"
-                                  % (short_bound(a), short_bound(b), short_bound(c)))'''
+
+                def collect_temp_refs(value, found, depth=0):
+                    if depth > 16:
+                        return
+                    if isinstance(value, TempVal):
+                        found[(value.t, value.i)] = value
+                    elif isinstance(value, Expr):
+                        for child in value.__dict__.values():
+                            collect_temp_refs(child, found, depth + 1)
+                    elif isinstance(value, (list, tuple)):
+                        for child in value:
+                            collect_temp_refs(child, found, depth + 1)
+
+                details = []
+                temp_refs = {}
+                collect_temp_refs(b, temp_refs)
+                for key, ref in temp_refs.items():
+                    producer = None
+                    for statement in reversed(self.L.out):
+                        if getattr(statement, "t", None) == ref.t and hasattr(statement, "fn"):
+                            producer = statement
+                            break
+                    if producer is None:
+                        details.append("producer[%s]=not-present-in-current-output" % (ref.t,))
+                    else:
+                        args_obj = getattr(producer, "args", None)
+                        arg_items = getattr(args_obj, "items", ())
+                        arg_tail = getattr(args_obj, "tail", None)
+                        args_text = ", ".join(repr(item) for item in arg_items)
+                        if arg_tail is not None:
+                            args_text += (", " if args_text else "") + "tail=" + repr(arg_tail)
+                        details.append("producer[%s]=%s(%s)" % (ref.t, repr(producer.fn), args_text))
+                suffix = ("; " + "; ".join(details)) if details else ""
+                raise Unsupported("numeric for with symbolic bounds: from=%s; to=%s; step=%s%s"
+                                  % (short_bound(a), short_bound(b), short_bound(c), suffix))'''
 
 
 def replace_once(source: str, old: str, new: str, label: str) -> str:
