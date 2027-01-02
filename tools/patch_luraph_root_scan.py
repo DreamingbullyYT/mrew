@@ -136,8 +136,8 @@ def main() -> int:
     # For this exact short wrapper only, log the function identity passed to
     # the compiled factory. Do not call/capture that function or inspect its
     # upvalues; only read its debug source/name metadata.
-    hook_old = '\tR.setfenv(f, ENV)\n\tcomment("loadstring() of "'
-    hook_new = """\tR.setfenv(f, ENV)
+    hook_old = '\tR.setfenv(f, ENV)\n\tcomment("loadstring() of "'''
+    hook_new = '''\tR.setfenv(f, ENV)
     if R.type(src) == "string" and #src == 2438 then
         local original = f
         f = function(...)
