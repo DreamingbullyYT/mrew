@@ -166,6 +166,7 @@ Run 21 (Actions run `53332057500`) added a narrowly scoped wrapper around the co
 The trace-only output confirms:
 - The complete 2,438-byte LPH_NO_UPVALUES wrapper source was compiled and logged.
 - There is **no** `loadstring#2438 factory called` record. The compiled wrapper's invocation was therefore not observed on this 45-statement path; no `MsHemI` argument identity was recovered.
+- The fake environment reports `syn` as the only non-standard global in trace-only mode (the full VM run also has a set of single-letter obfuscated names). In the pinned harness, an unknown-global lookup is logged and replaced with a proxy. This is compatible with an executor-capability/environment check; it does not prove a `syn.request` call or any network activity.
 - The trace remains the same set of temporary Path2D and DescendantAdded compatibility probes, with the six DescendantAdded listeners immediately disconnected.
 - Trace-only mode still ends in `OSError: [Errno 9] Bad file descriptor` when the CLI prints the output path after writing the trace. The trace file itself is saved and valid despite exit code 1.
 
